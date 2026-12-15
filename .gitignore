@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Match data is read from lol-match-pipeline and never committed
+data/
+*.parquet

@@ -1,0 +1,15 @@
+{
+  "servers": [
+    "na",
+    "kr"
+  ],
+  "matches": 11649,
+  "patches_api": {
+    "16.24": 6373,
+    "16.23": 5276
+  },
+  "matches_per_server": {
+    "na": 5826,
+    "kr": 5823
+  }
+}
