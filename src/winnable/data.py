@@ -12,7 +12,7 @@ REQUIRED = {
     "fact_match": ("match_id", "tier_group", "patch", "game_duration_s", "winning_team_id",
                    "is_remake", "surrender_before_15", "ended_in_surrender"),
     "fact_team_minute": ("match_id", "team_id", "frame_index", "minute", *COUNTERS),
-    "fact_participant": ("match_id", "team_id", "champion_name"),
+    "fact_participant": ("match_id", "team_id", "champion_name", "team_position"),
 }
 
 

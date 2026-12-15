@@ -104,6 +104,38 @@ towers and Elder were tested and left out because they did not improve predictio
 games ([tests](results/term_tests.csv)). The chances are calibrated at every stage of the game
 ([table](results/report_calibration.csv)).
 
+## Draft lab
+
+![Draft lab: ten picks with a power curve for each champion](docs/draft.png)
+
+```bash
+winnable-draft --open                                  # pick champions in the page
+winnable-draft --blue "Yorick, Wukong, Viktor, Kai'Sa, Leona" \
+               --red "Garen, Nocturne, Yasuo, Draven, Pyke" --open
+```
+
+Pick ten champions and see what the draft alone says. Each number comes with how well it held up
+on unseen games ([tests](results/draft_tests.csv)):
+
+| What it shows | Does it hold up? |
+|---|---|
+| Win chance before the game | **Barely.** AUC 0.53, and 82% of real drafts land between 45% and 55% |
+| Win chance if the game is even at 15–30 min | **Yes.** The right size on unseen games ([calibration](results/draft_calibration.csv)) |
+| Power curves: when each champion is strong | **Yes.** Curves from one server predict the other ([tests](results/power_tests.csv)) |
+| AD/AP split, damage, durability, crowd control, healing | **Not proven.** Shown for information, not scored |
+
+A power curve measures how much more a champion's team gains in the next 4 minutes than other
+teams in the same position. It finds Kassadin strong from 9 min, Kayle and Bel'Veth from 15, and
+Lee Sin and Lucian fading after the early game ([all curves](results/power_curves.csv)).
+
+Teams with under 25% AP did win less (45.8%, 95% interval 42.5–49.1%, against 51.5% for an even
+split), but adding it to the champions themselves did not improve predictions.
+
+**What would improve champion values?** Lanes helped a little and are now in the model. Lane
+matchups did not: there are 10,976 different ones in this data and half were seen at most twice.
+More games would help most: the gain from champions is still climbing, 11.0 at half the data
+against 14.0 at all of it (log loss x 1000, at 20 min).
+
 ## Run the analysis
 
 ```bash
@@ -121,7 +153,9 @@ pytest
   suggests the effect is small. Its correction assumes the game state captures why teams give up;
   if teams that play on are more hopeful in ways the data can't show, the true rate is lower.
 - **Draft value is a sum of single champions**, with no synergies or counters, and it is shrunk
-  toward zero, so real draft gaps may be somewhat larger.
+  toward zero. Before about 13 minutes it is overstated (it should be about 20% smaller).
+- **Power curves measure the whole team's gains**, so a duelist who wins lane but not the game can
+  look weak. They are rough for rarely picked champions.
 - Two patches only (26.23–26.24).
 
 ## Roadmap
@@ -129,7 +163,7 @@ pytest
 1. ~~Gold exchange table~~ and first champion values
 2. ~~Surrender bias, Baron and Elder~~
 3. ~~Post-game report~~
-4. More games, for sharper champion power curves
+4. ~~Draft lab with power curves~~; more games, for sharper curves and lane matchups
 5. Live view during a game, from Riot's Live Client Data API
 
 ---

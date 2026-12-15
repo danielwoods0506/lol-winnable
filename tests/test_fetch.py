@@ -1,5 +1,6 @@
 import pytest
 
+from winnable.features import LANES
 from winnable.fetch import env_file, recent_games
 from winnable.report import main
 
@@ -23,7 +24,8 @@ class FakeClient:
     def match(self, match_id):
         champions = ["Ahri"] * 5 + ["Zed"] * 5
         players = [{"participantId": i, "teamId": 100 if i < 6 else 200, "win": i < 6,
-                    "championName": champions[i - 1], "puuid": ME if i == 7 else f"p{i}"}
+                    "championName": champions[i - 1], "puuid": ME if i == 7 else f"p{i}",
+                    "teamPosition": LANES[(i - 1) % 5]}
                    for i in range(1, 11)]
         return {"metadata": {"matchId": match_id},
                 "info": {"participants": players, "gameDuration": 1500,

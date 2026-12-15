@@ -66,10 +66,36 @@ group, hence the small differences from `taking.csv`.)
   games. Baron stays from 29 min on although its gain is only borderline (interval touches zero);
   grubs, Herald, towers and Elder are left out. The terms were chosen on the same games the gains
   are measured on.
+- **Champion curves.** Each champion gets one smooth curve over the game (level, slope, bend),
+  plus a smaller correction for its lane, fitted jointly over all anchors with scipy. Fitting each
+  anchor alone, as before, was noisier where few games are left: the joint fit improves log loss
+  at 25-40 min by 0.0022 (95% CI 0.0012-0.0032) and changes nothing measurable before that. The
+  shrinkage was chosen among five settings on the same games.
 - **Turning points** are one-minute changes of 5 points or more, with neighbours in the same
   direction merged.
 - **Sample games** were in the training data. One game in 11,649 barely moves the weights, but
   the report is not an out-of-sample demonstration; the calibration table is.
+
+## Draft lab
+
+- **Before the game and during it are different questions.** The result alone, from ten picks,
+  is nearly a coin flip. Given an even game at 20 min, the same picks matter much more.
+- **Limits of the even-game chance.** Checked on unseen games: right size from 13 min on (slope
+  0.91-0.97, 1 is perfect), too strong at 8-12 min (0.78). So the page starts at 15 min. Real
+  drafts stay within about 25-75%; anything above 80% is shown as "80%+", because there are no
+  games to check it on.
+- **Power curve = what happens next, not who won.** Win rate by game length is the usual
+  definition, but 11,649 games are too few for it (Renekton came out as a late-game champion).
+  Here the outcome is the change in the lead over the next 4 minutes, compared with teams in the
+  same position. Every game gives a measurement at every minute. Correlations are small (0.10 on
+  unseen games) because most of what happens in 4 minutes has nothing to do with the draft; what
+  matters is that the curve beats a flat line (0.03) and carries over between servers (0.08).
+- **This is not the "value" in the game report.** That one asks who is favoured from now to the
+  end, so a late-game champion has a high value early on. The curve asks who is strong now.
+- **Composition** is measured, not taken from class labels: `scripts/champion_profiles.py`
+  averages real damage types, damage taken and mitigated, crowd control and healing.
+- The idea of a power curve by minute is common on stats sites (lol.ps draws one); no data from
+  other sites is used.
 
 ## Known problems
 

@@ -1,0 +1,7 @@
+curve,test,correlation
+same at every minute,unseen games,0.0337
+same at every minute,na to kr,0.019
+same at every minute,kr to na,0.0226
+curve over time,unseen games,0.1001
+curve over time,na to kr,0.0825
+curve over time,kr to na,0.0815

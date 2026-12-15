@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import scipy.sparse as sp
+from scipy.optimize import minimize
 
 
 def sigmoid(z: np.ndarray) -> np.ndarray:
@@ -49,3 +51,17 @@ def fit_logit(X: np.ndarray, y: np.ndarray, penalty: np.ndarray | None = None,
     scores = np.zeros((code.max() + 1, A.shape[1]))
     np.add.at(scores, code, A * (y - p)[:, None])
     return Fit(beta, bread @ (scores.T @ scores) @ bread)
+
+
+def fit_sparse(X: sp.spmatrix, y: np.ndarray, penalty: np.ndarray) -> np.ndarray:
+    """Ridge logistic regression for thousands of mostly-zero columns. No intercept is added."""
+    def loss(b):
+        z = X @ b
+        value = np.logaddexp(0, z).sum() - y @ z + 0.5 * (penalty * b * b).sum()
+        return value, X.T @ (sigmoid(z) - y) + penalty * b
+
+    fit = minimize(loss, np.zeros(X.shape[1]), jac=True, method="L-BFGS-B",
+                   options={"maxiter": 1000, "ftol": 1e-11})
+    if not fit.success:
+        raise RuntimeError(f"logistic regression did not converge: {fit.message}")
+    return fit.x
