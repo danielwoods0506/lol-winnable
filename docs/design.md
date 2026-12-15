@@ -43,6 +43,34 @@ actual surrender rates agree in every decile (`results/surrender_hazard.csv`, in
 Result: the correction is between -1 and +3 percentage points (0.5 on average), so the main models keep the simpler
 "surrender = loss" label for now.
 
+## Taking an objective now
+
+The exchange table showed Baron at about zero, which looked wrong. It isn't a data error: Baron
+pays about 0.7k gold and 3.3k XP at once, so by the next minute its reward is *in* the lead, and
+the table only counts what is left. `taking.py` therefore compares the state before the
+objective falls with similar minutes in which nobody took it. The end-of-game frame counts as the
+next frame, otherwise Elders that end the game would be missing.
+
+One-off checks on the raw timelines: adding the difference in living players, unspent gold and
+recent kills lowers Baron's total only from 2.6k to 2.5k at 20–24 min and from 3.1k to 2.9k at
+25–29 min, so the minute tables are enough. (That check used a slightly different comparison
+group, hence the small differences from `taking.csv`.)
+
+## Game report
+
+- **Model.** Weights are fitted at anchor minutes (5, 8, ... 35) and interpolated. After 35 min
+  the last weights are reused; calibration was checked up to 40 min.
+- **Ledger = model.** Each line is weight x value ÷ gold weight, so the lines add up exactly to
+  the lead that gives the win chance. Nothing is shown that the model doesn't use.
+- **Terms must earn their place.** `results/term_tests.csv` has the gain of each term on unseen
+  games. Baron stays from 29 min on although its gain is only borderline (interval touches zero);
+  grubs, Herald, towers and Elder are left out. The terms were chosen on the same games the gains
+  are measured on.
+- **Turning points** are one-minute changes of 5 points or more, with neighbours in the same
+  direction merged.
+- **Sample games** were in the training data. One game in 11,649 barely moves the weights, but
+  the report is not an out-of-sample demonstration; the calibration table is.
+
 ## Known problems
 
 1. **Surrender label.** See above; the exchange table and draft values are not corrected.

@@ -10,7 +10,9 @@ from winnable.data import load
 from winnable.evaluate import champion_values, evaluate_layers, transfer
 from winnable.exchange import exchange_table, robustness_table
 from winnable.features import champion_matrix, game_states
+from winnable.model import fit_model, report_calibration, term_tests
 from winnable.surrender import hazard_calibration, winnability_table
+from winnable.taking import add_takes, taking_table
 
 
 def run(data_dir: Path, out: Path, servers: list[str], charts: bool = True) -> None:
@@ -28,6 +30,11 @@ def run(data_dir: Path, out: Path, servers: list[str], charts: bool = True) -> N
     results["champions"], results["draft_gap"] = champion_values(states, champions)
     results["winnability"] = winnability_table(states)
     results["surrender_hazard"] = hazard_calibration(states)
+    results["taking"] = taking_table(add_takes(states, tables))
+    shown = states[states.minute.between(5, 40)].reset_index(drop=True)
+    results["term_tests"] = term_tests(shown, champions)
+    results["report_calibration"] = report_calibration(shown, champions)
+    fit_model(states, champions).save(out / "model.json")
     if len(servers) > 1:
         results["transfer"] = transfer(states, champions)
     for name, table in results.items():
