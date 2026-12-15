@@ -12,13 +12,15 @@ def team_minutes(match_id: str, minutes, blue: dict, red: dict) -> pd.DataFrame:
     for team, values in ((100, blue), (200, red)):
         for i, minute in enumerate(minutes):
             row = dict.fromkeys(COUNTERS, 0) | {k: v[i] for k, v in values.items()}
-            rows.append({"match_id": match_id, "team_id": team, "minute": minute, **row})
+            rows.append({"match_id": match_id, "team_id": team, "frame_index": i,
+                         "minute": minute, **row})
     return pd.DataFrame(rows)
 
 
 def matches(ids, winners=None) -> pd.DataFrame:
     n = len(ids)
     return pd.DataFrame({"match_id": ids, "tier_group": "iron_emerald", "patch": "16.24",
+                         "game_duration_s": 1800,
                          "winning_team_id": winners if winners is not None else [100] * n,
                          "is_remake": False, "surrender_before_15": False,
                          "ended_in_surrender": False, "server": "na"})

@@ -55,6 +55,7 @@ def game_states(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
                       ("baron", "baron"), ("heralds", "heralds"), ("towers", "towers_destroyed"),
                       ("inhibitors", "inhibitors_destroyed"), ("kills", "kills")):
         out[name] = (d[f"{col}_b"] - d[f"{col}_r"]).astype(float)
+    out["blue_dragons"], out["red_dragons"] = d.elemental_b, d.elemental_r
     out["gold_3min_ago"] = out.gold.groupby(out.match_id).shift(3)
 
     m = tables["fact_match"]

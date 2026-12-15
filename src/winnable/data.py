@@ -9,9 +9,9 @@ import pandas as pd
 COUNTERS = ("total_gold", "total_xp", "kills", "towers_destroyed", "inhibitors_destroyed",
             "dragons", "heralds", "grubs", "barons")
 REQUIRED = {
-    "fact_match": ("match_id", "tier_group", "patch", "winning_team_id", "is_remake",
-                   "surrender_before_15", "ended_in_surrender"),
-    "fact_team_minute": ("match_id", "team_id", "minute", *COUNTERS),
+    "fact_match": ("match_id", "tier_group", "patch", "game_duration_s", "winning_team_id",
+                   "is_remake", "surrender_before_15", "ended_in_surrender"),
+    "fact_team_minute": ("match_id", "team_id", "frame_index", "minute", *COUNTERS),
     "fact_participant": ("match_id", "team_id", "champion_name"),
 }
 

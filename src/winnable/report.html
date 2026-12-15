@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winnable game report</title>
+<meta name="claude:search" content="Interactive report on finished League of Legends ranked games. Shows minute by minute how winnable the game was, with gold, XP, dragons, soul, Baron and draft converted to gold on one ledger. Pick a game and a side, drag through the minutes, jump to the turning points. A large blue and red split field shows the win chance.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101417);--ink:light-dark(#14191d,#eef1f2);--dim:light-dark(#58626a,#a3adb3);--line:light-dark(#dde2e5,#2b3338);--panel:light-dark(#f3f5f6,#192025);--blue:light-dark(#1d62d1,#5b9bff);--red:light-dark(#c9303a,#ff6b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px}p{margin:6px 0;max-width:68ch}.dim{color:var(--dim)}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(16px,3vw)}section{margin-top:40px}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:24px 18px}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#field{display:flex;height:clamp(150px,24vw,220px);color:#fff;position:relative}
+#field>div{display:flex;flex-direction:column;justify-content:flex-end;padding:14px max(16px,3vw);transition:width .2s;overflow:hidden;white-space:nowrap}
+#fb{background:#1d62d1}#fr{background:#c9303a;align-items:flex-end;flex:1}
+#field .num{font-size:clamp(34px,9vw,96px);font-variant-numeric:tabular-nums}
+#now{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding-top:16px}#now .num{font-size:clamp(24px,3.4vw,34px)}
+</style>
+<header class="wrap"><h1 id="title"></h1><div class="dim" id="meta"></div>
+<div class="bar"><select id="game"></select><div class="seg" id="side"><button id="s100" data-s="1"></button><button id="s200" data-s="-1"></button></div></div></header>
+<div id="field" role="img"><div id="fb"><b id="nb"></b><span class="num" id="pb"></span></div><div id="fr"><b id="nr"></b><span class="num" id="pr"></span></div></div>
+<div class="wrap" id="now" aria-live="polite"><span class="num" id="lead"></span><span class="dim" id="board"></span></div>
+<style>
+#minute{width:100%;height:44px;accent-color:var(--ink);margin:0;cursor:pointer}
+#chart{width:100%;height:330px;display:block;touch-action:pan-y;cursor:crosshair}#chart text{font:500 13px Barlow,"Malgun Gothic",sans-serif;fill:var(--dim)}#chart .k{fill:var(--ink);font-weight:600}
+#turns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}
+#turns button{text-align:left;padding:14px 16px;line-height:1.4}#turns .num{display:block;font-size:28px;margin-bottom:4px}
+</style>
+<section class="wrap"><h2 id="hchart"></h2><p class="dim" id="pchart"></p>
+<svg id="chart" role="img"></svg><input type="range" id="minute"></section>
+<section class="wrap"><h2 id="hturn"></h2><div id="turns"></div></section>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.row.sum{border-top:2px solid var(--ink);font-weight:600}
+.track{height:16px;position:relative;background:linear-gradient(var(--dim),var(--dim)) 50% 0/1px 100% no-repeat}.track i{position:absolute;top:0;bottom:0;border-radius:3px}
+#draft{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#draft div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0}#draft span{overflow-wrap:anywhere}#draft b{font-variant-numeric:tabular-nums;font-weight:600}#draft .t{border:0;font-weight:600}
+footer{margin-top:48px;background:var(--panel);padding:24px 0 36px;font-size:14px}footer p{max-width:80ch}
+</style>
+<section class="wrap two"><div><h2 id="hledger"></h2><p class="dim" id="pledger"></p><div id="ledger"></div></div>
+<div><h2 id="hdraft"></h2><p class="dim" id="pdraft"></p><div id="draft"></div></div></section>
+<footer><div class="wrap dim"><p id="n1"></p><p id="n2"></p><p>lol-winnable isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const T={en:{blue:'Blue',red:'Red',won:(t,l)=>`${t} won in ${l}`,ff:'by surrender',as:t=>`As ${t}`,min:m=>`${m} min`,
+ ahead:(t,k)=>`Plays like ${t} is ${k} ahead`,even:'Plays like an even game',board:(t,k)=>t?`Scoreboard: ${t} ${k} ahead in gold`:'Scoreboard: gold is even',
+ hchart:'What the game was really worth',pchart:t=>`Above the line, ${t} is ahead. Drag through the minutes or tap the chart.`,eff:'Effective lead',gold:'Gold lead',
+ hturn:'Turning points',up:(t,a,b)=>`${t}'s chance went from ${a}% to ${b}%`,none:'No single minute moved the odds by 5 points or more.',
+ hledger:m=>`Ledger at ${m} min`,pledger:t=>`Everything in gold, from ${t}'s side.`,
+ items:{gold:'Gold lead',xp:'XP beyond usual',dragons:'Dragons',soul:'Dragon soul',inhibitors:'Inhibitors',baron:'Baron buff',draft:'Draft',side:'Map side'},sum:'Effective lead',
+ hdraft:'Draft value',pdraft:m=>`What each champion adds from ${m} min on, against an average pick with the same gold.`,
+ n1:'Trained on 11,649 ranked solo games from NA and KR, patches 26.23–26.24. On games it had not seen, teams given a 35% chance won about 35% of the time. Surrendered games count as losses.',
+ n2:'Values are associations, not proof of cause. A single champion\'s value is uncertain by roughly half a thousand gold or more. After 35 minutes the model reuses its 35-minute weights. Void grubs, Herald, towers and Elder are not ledger lines, because adding them to the gold lead did not improve predictions.',
+ ev:{kill:n=>`${n} kill${n>1?'s':''}`,tower:n=>`${n} tower${n>1?'s':''}`,inhibitor:n=>n>1?`${n} inhibitors`:'inhibitor',grub:n=>`${n} grub${n>1?'s':''}`,herald:()=>'Herald',baron:()=>'Baron',dragon:()=>'dragon',soul:()=>'dragon soul',elder:()=>'Elder'},
+ mark:{dragon:'Drag',soul:'Soul',elder:'Elder',baron:'Baron',herald:'Herald',grub:'Grubs',inhibitor:'Inhib'},
+ tier:{iron_emerald:'Iron–Emerald',diamond_master:'Diamond–Master',gm_challenger:'Grandmaster–Challenger',unknown:''}},
+ko:{blue:'블루',red:'레드',won:(t,l)=>`${l}, ${t} 승리`,ff:'서렌',as:t=>`${t} 기준`,min:m=>`${m}분`,
+ ahead:(t,k)=>`실제로는 ${t}가 ${k} 앞선 게임`,even:'실제로는 팽팽한 게임',board:(t,k)=>t?`점수판 골드: ${t}가 ${k} 앞섬`:'점수판 골드: 동점',
+ hchart:'이 게임의 진짜 격차',pchart:t=>`선 위쪽이면 ${t}가 앞선 상태예요. 슬라이더를 움직이거나 차트를 눌러보세요.`,eff:'환산 격차',gold:'골드 차이',
+ hturn:'전환점',up:(t,a,b)=>`${t} 승률 ${a}% → ${b}%`,none:'1분 사이에 승률이 5%p 이상 움직인 순간이 없었어요.',
+ hledger:m=>`${m}분의 골드 환산표`,pledger:t=>`모든 것을 골드로 바꾼 값 (${t} 기준)`,
+ items:{gold:'골드 차이',xp:'추가 경험치',dragons:'용',soul:'용의 영혼',inhibitors:'억제기',baron:'바론 버프',draft:'조합',side:'진영'},sum:'환산 격차',
+ hdraft:'챔피언 가치',pdraft:m=>`${m}분에 골드가 같을 때, 평균 챔피언보다 앞으로 얼마나 더 유리한지`,
+ n1:'NA와 KR 솔로 랭크 11,649경기로 학습 (패치 26.23–26.24). 처음 보는 경기에서 승률 35%로 예측한 팀은 실제로 약 35% 이겼어요. 서렌한 게임은 패배로 계산합니다.',
+ n2:'관찰 데이터라 인과관계의 증거는 아니에요. 챔피언 한 명의 값은 오차가 대략 0.5k 이상입니다. 35분 이후에는 35분의 기준을 그대로 써요. 유충, 전령, 타워, 장로는 골드 차이에 더해도 예측이 나아지지 않아서 환산표에 넣지 않았어요.',
+ ev:{kill:n=>`${n}킬`,tower:n=>`타워 ${n}개`,inhibitor:n=>`억제기 ${n}개`,grub:n=>`유충 ${n}마리`,herald:()=>'전령',baron:()=>'바론',dragon:()=>'용',soul:()=>'용의 영혼',elder:()=>'장로'},
+ mark:{dragon:'용',soul:'영혼',elder:'장로',baron:'바론',herald:'전령',grub:'유충',inhibitor:'억제기'},
+ tier:{iron_emerald:'아이언–에메랄드',diamond_master:'다이아–마스터',gm_challenger:'그마–챌린저',unknown:''}}}[D.lang];
+document.documentElement.lang=D.lang;
+let g=D.games[0],side=1,i=0,x=()=>0,x0=0,xw=1;
+const team=s=>s>0?T.blue:T.red,k=v=>Math.abs(v).toFixed(1)+'k',sg=v=>(v>=.05?'+':v<=-.05?'−':'')+k(v),col=s=>s>0?'var(--blue)':'var(--red)',pct=p=>Math.round(p*100);
+const time=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+// text only: names come from data
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const NS='http://www.w3.org/2000/svg',sv=(tag,a,text)=>{const e=document.createElementNS(NS,tag);for(const n in a)e.setAttribute(n,a[n]);if(text!=null)e.textContent=text;$('chart').append(e);return e};
+const ticks=m=>{const s=m>12?5:m>6?4:2,o=[];for(let v=-Math.floor(m/s)*s;v<=m;v+=s)o.push(v);return o};
+function draw(){
+ const s=$('chart'),w=s.clientWidth,h=330,l=38,r=14,top=14,base=h-62,M=g.minutes,A=g.lead_k.map(v=>v*side),B=g.items.gold.map(v=>v*side);
+ if(!w)return;s.replaceChildren();s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('aria-label',T.hchart);
+ const m=Math.max(3,...A.map(Math.abs),...B.map(Math.abs))*1.12,last=M.at(-1);x0=l;xw=w-l-r;
+ x=v=>l+(v-M[0])/(last-M[0])*xw;const y=v=>top+(m-v)/(2*m)*(base-top),z=y(0);
+ for(const v of ticks(m)){sv('line',{x1:l,x2:w-r,y1:y(v),y2:y(v),stroke:v?'var(--line)':'var(--dim)'});sv('text',{x:l-6,y:y(v)+4,'text-anchor':'end'},v?(v>0?'+':'−')+Math.abs(v)+'k':'0')}
+ const pts=a=>a.map((v,j)=>`${x(M[j]).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+ for(const [n,yy,hh,c] of [['up',0,z,col(side)],['dn',z,h-z,col(-side)]]){const c1=sv('clipPath',{id:n});const q=document.createElementNS(NS,'rect');for(const [a,b] of [['x',0],['width',w],['y',yy],['height',hh]])q.setAttribute(a,b);c1.append(q);
+  sv('polygon',{points:`${x(M[0])},${z} ${pts(A)} ${x(last)},${z}`,fill:c,opacity:.28,'clip-path':`url(#${n})`})}
+ sv('polyline',{points:pts(B),fill:'none',stroke:'var(--dim)','stroke-width':2,'stroke-dasharray':'5 4'});
+ sv('polyline',{points:pts(A),fill:'none',stroke:'var(--ink)','stroke-width':2.5,'stroke-linejoin':'round'});
+ // name each line where the two are furthest apart
+ // (and flat enough for the words not to cross the line)
+ let f=2,best=-1;const N=M.length;for(let j=2;j<N-2;j++){const q=Math.abs(A[j]-B[j])-Math.abs(A[j+2]-A[j-2]);if(x(M[j])>l+50&&x(M[j])<w-70&&(best<0||q>best)){f=j;best=Math.max(q,0)}}
+ const up=A[f]>B[f],lx=Math.min(Math.max(x(M[f]),l+50),w-60);
+ sv('text',{x:lx,y:Math.max(12,y(A[f])+(up?-10:20)),'text-anchor':'middle',class:'k'},T.eff);sv('text',{x:lx,y:Math.min(base,y(B[f])+(up?20:-10)),'text-anchor':'middle'},T.gold);
+ // objectives: one row per team, in the order they were taken
+ [100,200].forEach((t,row)=>{const yy=base+18+row*18,E=g.events.filter(e=>e.team===t&&T.mark[e.what]&&e.minute>=M[0]).map(e=>[x(Math.min(e.minute,last)),T.mark[e.what]]);
+  E.forEach(([px,lab],j)=>{sv('circle',{cx:px,cy:yy-4,r:3.5,fill:col(t===100?1:-1)});
+   const lw=[...lab].reduce((a,c)=>a+(c>'~'?13:7.5),9),next=E.slice(j+1).find(q=>q[0]>px+2);if(E[j+1]?.[0]===px)return;
+   if(px+lw<(next?next[0]-5:w))sv('text',{x:px+7,y:yy},lab);else if(!next&&px-lw>(E[j-1]?.[0]??0)+5)sv('text',{x:px-7,y:yy,'text-anchor':'end'},lab)})});
+ for(const v of M)if(v%5===0)sv('text',{x:x(v),y:h-4,'text-anchor':'middle'},T.min(v));
+ sv('line',{id:'cur',y1:top,y2:base+38,stroke:'var(--ink)'});sv('circle',{id:'dot',r:6,fill:'var(--ink)',stroke:'var(--bg)','stroke-width':2});draw.y=y;cursor()}
+function cursor(){const c=$('cur');if(!c)return;const px=x(g.minutes[i]);c.setAttribute('x1',px);c.setAttribute('x2',px);$('dot').setAttribute('cx',px);$('dot').setAttribute('cy',draw.y(g.lead_k[i]*side))}
+function set(n){i=Math.max(0,Math.min(g.minutes.length-1,n));const m=g.minutes[i],p=g.blue_win[i],L=g.lead_k[i],G=g.items.gold[i];
+ $('minute').value=i;$('minute').setAttribute('aria-valuetext',T.min(m));
+ $('fb').style.width=Math.max(30,Math.min(70,p*100))+'%';$('pb').textContent=pct(p)+'%';$('pr').textContent=100-pct(p)+'%';$('field').setAttribute('aria-label',`${T.blue} ${pct(p)}%, ${T.red} ${100-pct(p)}%`);
+ $('lead').textContent=T.min(m)+': '+(Math.abs(L)<.25?T.even:T.ahead(team(L),k(L)));$('board').textContent=Math.abs(G)<.05?T.board():T.board(team(G),k(G));
+ $('hledger').textContent=T.hledger(m);$('pdraft').textContent=T.pdraft(m);
+ const rows=Object.entries(g.items).map(([n,v])=>[T.items[n],v[i]*side]).filter((r,j)=>j<1||Math.abs(r[1])>=.05);rows.push([T.sum,L*side,1]);
+ const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])));
+ $('ledger').replaceChildren(...rows.map(([n,v,sum])=>{const d=el('div',null,'row'+(sum?' sum':'')),t=el('div',null,'track'),b=el('i'),w=Math.abs(v)/mx*50;b.style.cssText=`width:${w}%;left:${v<0?50-w:50}%;background:${col(v*side)}`;t.append(b);d.append(el('span',n),t,el('b',sg(v)));return d}));
+ const cell=(t,j)=>{const c=g.drafts[t][j],d=el('div');d.append(el('span',c.name),el('b',c.k?sg(c.k[i]):'–'));return d};
+ $('draft').replaceChildren(el('div',T.blue,'t'),el('div',T.red,'t'),...[0,1,2,3,4].flatMap(j=>[cell('100',j),cell('200',j)]));cursor()}
+function turns(){const t=$('turns');if(!g.turning_points.length)return t.replaceChildren(el('p',T.none));
+ t.replaceChildren(...g.turning_points.map(q=>{const a=g.minutes.indexOf(q.from),b=g.minutes.indexOf(q.to),pr=j=>pct(side>0?g.blue_win[j]:1-g.blue_win[j]),c={};
+  for(const e of g.events)if(e.minute>q.from&&e.minute<=q.to){const o=c[e.team]??={};o[e.what]=(o[e.what]||0)+e.n}
+  const u=el('button');u.append(el('span',q.to-q.from>1?`${q.from}–${T.min(q.to)}`:T.min(q.to),'num'),el('b',T.up(team(side),pr(a),pr(b))));
+  for(const s of [100,200])if(c[s])u.append(el('div',`${s===100?T.blue:T.red}: ${['soul','elder','baron','dragon','inhibitor','tower','herald','grub','kill'].filter(n=>c[s][n]).map(n=>T.ev[n](c[s][n])).join(', ')}`,'dim'));
+  u.onclick=()=>{set(b);$('field').scrollIntoView({block:'start'})};return u}))}
+function show(){const W=g.winner===100?1:-1;$('title').textContent=T.won(team(W),time(g.seconds));$('meta').textContent=[g.surrender&&T.ff,g.server.toUpperCase(),T.tier[g.tier_group],g.id].filter(Boolean).join(' · ');
+ for(const b of $('side').children)b.setAttribute('aria-pressed',+b.dataset.s===side);$('minute').max=g.minutes.length-1;
+ $('pchart').textContent=T.pchart(team(side));$('pledger').textContent=T.pledger(team(side));turns();draw();set(i)}
+for(const n of ['hchart','hturn','hdraft','n1','n2'])$(n).textContent=T[n];
+$('nb').textContent=T.blue;$('nr').textContent=T.red;$('s100').textContent=T.as(T.blue);$('s200').textContent=T.as(T.red);$('minute').setAttribute('aria-label',T.hchart);$('game').setAttribute('aria-label',T.hchart);
+D.games.forEach((q,j)=>{const o=el('option',`${T.won(q.winner===100?T.blue:T.red,time(q.seconds))} (${q.server.toUpperCase()})`);o.value=j;$('game').append(o)});$('game').hidden=D.games.length<2;
+const pick=j=>{g=D.games[j];side=g.winner===100?1:-1;// open where the scoreboard names the wrong leader, or else at the winner's low point
+ const gap=g.lead_k.map((v,n)=>v*g.items.gold[n]<0?Math.abs(v-g.items.gold[n]):0),top=Math.max(...gap),p=g.blue_win.map(v=>side>0?v:1-v);i=top>1?gap.indexOf(top):p.indexOf(Math.min(...p));show()};
+$('game').onchange=e=>pick(+e.target.value);$('side').onclick=e=>{const s=e.target.dataset.s;if(s){side=+s;show()}};$('minute').oninput=e=>set(+e.target.value);
+let down=false;const at=e=>set(Math.round((e.clientX-$('chart').getBoundingClientRect().left-x0)/xw*(g.minutes.length-1)));
+$('chart').onpointerdown=e=>{down=true;at(e)};$('chart').onpointermove=e=>{if(down||e.pointerType==='mouse')at(e)};addEventListener('pointerup',()=>down=false);addEventListener('pointercancel',()=>down=false);
+pick(0);new ResizeObserver(draw).observe($('chart'));
+}</script></body></html>

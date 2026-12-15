@@ -11,10 +11,15 @@ dependencies = ["numpy>=1.26", "pandas>=2.1", "pyarrow>=15"]
 
 [project.scripts]
 winnable-analyze = "winnable.cli:main"
+winnable-report = "winnable.report:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
 charts = ["matplotlib>=3.8"]
+fetch = ["lolpipe @ git+https://github.com/danielwoods0506/lol-match-pipeline"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/winnable"]

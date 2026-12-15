@@ -4,6 +4,10 @@
 scale, gold: what two dragons, a dragon soul or a late-game draft are worth, measured from
 11,649 ranked games rather than guessed.
 
+![Game report: Red is behind on the scoreboard but ahead once dragons and draft are counted](docs/report.png)
+
+*A real game from the [report](#report-on-one-game): Red trails in gold but is already the favourite.*
+
 ![Gold value of two dragons and three grubs over the game](results/exchange.png)
 
 ## First findings
@@ -15,8 +19,24 @@ scale, gold: what two dragons, a dragon soul or a late-game draft are worth, mea
 | What is a dragon soul worth at 25–29 min? | **4.2k** (3.4–5.0k) for all four dragons, about 2k of it from the 4th |
 | Can a better late-game draft make up for that? | **Rarely on its own.** At 25 min the draft gap is above 2k in 14% of games and above 4k in 0.2% |
 
-All values are *on top of* the gold and usual XP an objective has already paid out. A tower, for
-example, shows almost no extra value because its worth is already in the gold lead.
+All values above are *on top of* the gold and usual XP an objective has already paid out. A tower,
+for example, shows almost no extra value because its worth is already in the gold lead.
+
+### What is it worth to take it now?
+
+Everything included: the payout, the buff and what follows from it.
+
+| Objective | Worth in gold (95% interval) | Paid out at once |
+|---|---|---|
+| Three void grubs, 6–12 min | 0.3k (0.2–0.4k) | |
+| Dragon, 10–14 min | 0.7k (0.6–0.8k) | |
+| Dragon, 20–24 min (not the soul) | 1.7k (1.4–2.0k) | |
+| **Baron**, 25–29 min | **2.9k** (2.4–3.3k) | 0.7k gold, 3.3k XP |
+| **Dragon soul**, 25–29 min | **3.4k** (2.6–4.2k) | |
+| **Elder**, 28–44 min | **4.2k** (3.0–5.4k) | 0.8k gold, 3.5k XP |
+
+These are upper estimates: the fight that made the objective possible often falls in the same
+minute. All windows: [taking.csv](results/taking.csv).
 
 **Every layer improves predictions on unseen games** (10-fold cross-validation, at 20 min):
 
@@ -64,11 +84,28 @@ flowchart LR
 Data collection lives in [lol-match-pipeline](https://github.com/danielwoods0506/lol-match-pipeline);
 this repo only reads its output. Definitions and reasoning: [docs/design.md](docs/design.md).
 
-## Run it
+## Report on one game
+
+```bash
+pip install -e ".[fetch]"
+winnable-report KR_8494661895 --data-dir ../lol-match-pipeline/data   # a collected game
+winnable-report NA1_1234567890 --fetch                                # any Ranked Solo/Duo game
+```
+
+This writes one self-contained `report.html`: win chance at every minute, the gold ledger behind
+it, turning points and the value of each champion. Add `--lang ko` for Korean. `--fetch` needs
+`RIOT_API_KEY` in `.env`, and reuses the client and parsers of lol-match-pipeline.
+
+The ledger holds gold, XP, dragons, soul, inhibitors, Baron, draft and map side. Grubs, Herald,
+towers and Elder were tested and left out because they did not improve predictions on unseen
+games ([tests](results/term_tests.csv)). The chances are calibrated at every stage of the game
+([table](results/report_calibration.csv)).
+
+## Run the analysis
 
 ```bash
 pip install -e ".[dev,charts]"
-winnable-analyze --data-dir ../lol-match-pipeline/data
+winnable-analyze --data-dir ../lol-match-pipeline/data   # about 4 minutes
 pytest
 ```
 
@@ -76,9 +113,7 @@ pytest
 
 - **Association, not proof of cause.** The model holds gold, XP and other objectives equal, but
   teams that take dragons may also be better in ways it can't see.
-- **Baron and Elder are unresolved.** Baron shows almost no value beyond its gold and XP, which
-  probably says more about minute-level data and who gets to take it than about Baron. Elder has
-  too few games.
+- **Elder is rare** (626 in this data), so its value is a wide range.
 - **Surrenders count as losses in the exchange table and draft values.** The section above
   suggests the effect is small. Its correction assumes the game state captures why teams give up;
   if teams that play on are more hopeful in ways the data can't show, the true rate is lower.
@@ -89,9 +124,10 @@ pytest
 ## Roadmap
 
 1. ~~Gold exchange table~~ and first champion values
-2. ~~Surrender bias~~, Baron from event-level data, more games for champion power curves
-3. Post-game view: winnability minute by minute, with turning points
-4. Live view during a game, from Riot's Live Client Data API
+2. ~~Surrender bias, Baron and Elder~~
+3. ~~Post-game report~~
+4. More games, for sharper champion power curves
+5. Live view during a game, from Riot's Live Client Data API
 
 ---
 lol-winnable isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games
