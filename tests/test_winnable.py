@@ -87,7 +87,8 @@ def write_tables(root, match):
     match.drop(columns="server").to_parquet(root / "fact_match.parquet")
     pd.concat([team_minutes(i, [0, 1], {}, {}) for i in match.match_id]).to_parquet(
         root / "fact_team_minute.parquet")
-    pd.DataFrame({"match_id": match.match_id, "team_id": 100, "champion_name": "Ahri"}
+    pd.DataFrame({"match_id": match.match_id, "team_id": 100, "champion_name": "Ahri",
+                  "team_position": "MIDDLE"}
                  ).to_parquet(root / "fact_participant.parquet")
 
 

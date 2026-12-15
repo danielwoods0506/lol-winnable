@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winnable draft lab</title>
+<meta name="claude:search" content="Interactive League of Legends draft analyser. Pick five champions for blue and red and see the chance from the draft alone, when each champion and team is strong (power curves by minute), the odds at even gold, and the AD/AP split, durability, crowd control and healing of each team. Like a power graph site for whole team comps.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101417);--ink:light-dark(#14191d,#eef1f2);--dim:light-dark(#58626a,#a3adb3);--line:light-dark(#dde2e5,#2b3338);--panel:light-dark(#f3f5f6,#192025);--blue:light-dark(#1d62d1,#5b9bff);--red:light-dark(#c9303a,#ff6b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px}p{margin:6px 0;max-width:68ch}.dim{color:var(--dim)}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(16px,3vw)}section{margin-top:40px}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;cursor:pointer;max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:24px 18px}
+#field{display:flex;height:clamp(140px,20vw,200px);color:#fff}
+#field>div{display:flex;flex-direction:column;justify-content:flex-end;padding:14px max(16px,3vw);transition:width .2s;overflow:hidden;white-space:nowrap}
+#fb{background:#1d62d1}#fr{background:#c9303a;align-items:flex-end;flex:1}
+#field .num{font-size:clamp(40px,9vw,88px);font-variant-numeric:tabular-nums}
+#verdict{padding-top:16px}#verdict .num{font-size:clamp(22px,3.2vw,32px)}
+</style>
+<header class="wrap"><h1 id="title"></h1><p class="dim" id="intro"></p></header>
+<div id="field" role="img"><div id="fb"><b id="nb"></b><span class="num" id="pb"></span></div><div id="fr"><b id="nr"></b><span class="num" id="pr"></span></div></div>
+<div class="wrap" id="verdict" aria-live="polite"><div class="num" id="when"></div><p class="dim" id="alone"></p></div>
+<style>
+#picks{margin-top:14px}.lane{display:grid;grid-template-columns:minmax(0,1fr) 4.5em minmax(0,1fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.lane>b{text-align:center;font-weight:600}.side{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center}.side.r{grid-template-columns:minmax(0,1fr) minmax(0,190px)}
+.side select{width:100%}.side svg{width:100%;height:44px;display:block}.side small{font-size:13px;color:var(--dim);display:block;line-height:1.3}.side.r .spark{text-align:right}
+@media(max-width:700px){.side,.side.r{grid-template-columns:minmax(0,1fr);gap:4px}.side.r select{order:-1}.lane>b{font-size:14px}.lane{grid-template-columns:minmax(0,1fr) 3.4em minmax(0,1fr);gap:8px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+</style>
+<section class="wrap"><h2 id="hpick"></h2><p class="dim" id="ppick"></p><div id="picks"></div><div class="tools"><button id="swap"></button></div></section>
+<style>#chart{width:100%;height:280px;display:block}#chart text{font:500 13px Barlow,"Malgun Gothic",sans-serif;fill:var(--dim)}#chart .k{fill:var(--ink);font-weight:600}
+#even{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}#even div{border-top:2px solid var(--ink);padding-top:8px}#even .num{display:block;font-size:clamp(24px,4vw,36px)}@media(max-width:600px){#even{grid-template-columns:1fr 1fr}}</style>
+<section class="wrap"><h2 id="hpower"></h2><p class="dim" id="ppower"></p><svg id="chart" role="img"></svg></section>
+<section class="wrap"><h2 id="heven"></h2><p class="dim" id="peven"></p><div id="even"></div></section>
+<style>.dmg{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}.stack{display:flex;gap:2px;height:34px;color:#fff;font-weight:600}.stack span{display:flex;align-items:center;padding:0 10px;overflow:hidden;white-space:nowrap;border-radius:3px}
+.stack .ad{background:#b4531a}.stack .ap{background:#6a48c9;justify-content:flex-end}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(5em,8em) minmax(0,1fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0;margin-top:0}.cmp span{text-align:center}.cmp div{display:flex;align-items:center;gap:8px}.cmp div:first-child{justify-content:flex-end}.cmp i{height:16px;border-radius:3px;display:block}.cmp b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+footer{margin-top:48px;background:var(--panel);padding:24px 0 36px;font-size:14px}footer p{max-width:80ch}</style>
+<section class="wrap"><h2 id="hcomp"></h2><p class="dim" id="pcomp"></p><div id="dmg"></div><p id="apnote"></p><div id="cmp" style="margin-top:18px"></div></section>
+<footer><div class="wrap dim"><p id="n1"></p><p id="n2"></p><p>lol-winnable isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),C=D.champions,LANES=['TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY'];
+const N=D.matches.toLocaleString('en-US');
+const T={en:{blue:'Blue',red:'Red',title:'Draft lab',intro:'Pick ten champions. What does the draft alone say?',
+ alone:'Chance from the draft alone, before the game. Drafts decide little: across real games this stays mostly between 45% and 55%, and it is right only slightly more often than a coin flip.',
+ hpick:'Picks',ppick:'The small curve shows when the champion is strong: above the line, its team gains more than usual in the next 4 minutes.',lanes:['Top','Jungle','Mid','Bot','Support'],swap:'Swap sides',
+ from:m=>`Strong from ${m} min`,until:m=>`Strong until ${m} min`,always:'Above average throughout',never:'Below average throughout',mixed:(a,b)=>`Strongest at ${a}, weakest at ${b} min`,few:n=>`only ${n} games in this lane`,
+ hpower:'Which team is strong when',ppower:'Extra lead the draft is worth over the next 4 minutes, in gold. Above the line the minute belongs to Blue, below it to Red.',
+ strong:(t,a,b)=>`${t} is stronger from ${a} to ${b} min`,all:t=>`${t} has the stronger draft at every minute`,even0:'Both drafts are about equally strong at every minute',
+ heven:'If the game is even at…',peven:'Chance to win from there when gold, XP and objectives are level. This is where drafts matter most. On unseen games these chances held up; real drafts rarely pass 75%.',min:m=>`${m} min`,over:'80%+',
+ hcomp:'What the teams are made of',pcomp:'From what these champions actually did in the collected games. Shown for information: none of it improved the predictions, so it does not change the percentages.',
+ ad:'AD',ap:'AP',ap_row:(t,s,w,n)=>`${t}: teams with this AD/AP split won ${w}% of ${n} games.`,cmp:{damage:'Damage',durability:'Durability',cc:'Crowd control',healing:'Healing, shields'},avg:'vs. average team',
+ n1:`Built from ${N} ranked solo games from NA and KR, patches 26.23–26.24. Lane matchups and synergies are not included: most lane pairs met only once or twice in this data.`,
+ n2:'Power curves are estimates, rough for rarely picked champions. They measure what the whole team gains, so a duelist who wins his lane but not the game can look weak. Curves fitted on one server also predict the other.'},
+ko:{blue:'블루',red:'레드',title:'조합 분석',intro:'챔피언 10명을 고르세요. 조합만 보면 누가 유리할까요?',
+ alone:'게임 시작 전, 조합만 본 승률이에요. 조합은 승패를 조금만 좌우해요. 실제 경기에서도 대부분 45–55% 사이이고, 동전 던지기보다 약간 더 맞히는 정도입니다.',
+ hpick:'챔피언',ppick:'작은 곡선은 언제 강한지를 보여줘요. 선 위쪽이면 다음 4분 동안 팀이 평균보다 더 벌어요.',lanes:['탑','정글','미드','바텀','서폿'],swap:'진영 바꾸기',
+ from:m=>`${m}분부터 강함`,until:m=>`${m}분까지 강함`,always:'항상 평균 이상',never:'항상 평균 이하',mixed:(a,b)=>`${a}분에 가장 강하고 ${b}분에 가장 약함`,few:n=>`이 라인은 ${n}경기뿐`,
+ hpower:'언제 어느 팀이 강한가',ppower:'조합 덕분에 다음 4분 동안 더 벌 것으로 예상되는 격차(골드). 선 위쪽은 블루, 아래쪽은 레드의 시간이에요.',
+ strong:(t,a,b)=>`${a}–${b}분은 ${t}의 시간`,all:t=>`모든 시간대에 ${t} 조합이 더 강해요`,even0:'모든 시간대에 두 조합이 비슷해요',
+ heven:'그때까지 팽팽하다면',peven:'골드, 경험치, 오브젝트가 똑같을 때 그 시점부터의 승률이에요. 조합이 가장 중요해지는 상황입니다. 처음 보는 경기에서도 이 확률이 잘 맞았고, 실제 조합은 75%를 넘는 경우가 드물어요.',min:m=>`${m}분`,over:'80% 이상',
+ hcomp:'팀 구성',pcomp:'이 챔피언들이 수집한 경기에서 실제로 낸 수치예요. 예측을 개선하지 못해서 참고용으로만 보여주고, 위의 승률에는 넣지 않았어요.',
+ ad:'AD',ap:'AP',ap_row:(t,s,w,n)=>`${t}: AD/AP 비율이 비슷한 팀의 실제 승률은 ${w}%예요 (${n}팀).`,cmp:{damage:'딜량',durability:'버티는 힘',cc:'군중 제어',healing:'회복·보호막'},avg:'평균 팀 대비',
+ n1:`NA와 KR 솔로 랭크 ${N}경기로 만들었어요 (패치 26.23–26.24). 라인 상성과 시너지는 넣지 않았어요. 같은 맞대결이 대부분 한두 번밖에 없어서 아직 계산할 수 없습니다.`,
+ n2:'파워 곡선은 추정치이고, 드물게 나온 챔피언은 오차가 커요. 팀 전체가 버는 격차를 재기 때문에, 라인전은 이겨도 팀에 도움이 적은 챔피언은 약하게 나올 수 있어요. 한 서버로 만든 곡선은 다른 서버에서도 통했습니다.'}}[D.lang];
+document.documentElement.lang=D.lang;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},NS='http://www.w3.org/2000/svg',sv=(p,t,a,x)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);if(x!=null)e.textContent=x;p.append(e);return e};
+const show=n=>n==='MonkeyKing'?'Wukong':n.replace(/([a-z])([A-Z])/g,'$1 $2'),sig=z=>1/(1+Math.exp(-z)),pct=p=>Math.round(p*100),P=D.power_minutes;
+const val=(n,l,f)=>{const a=C[n][f],b=C[n].lanes[l]?.[f];return Array.isArray(a)?a.map((v,i)=>v+(b?b[i]:0)):a+(b||0)};
+const team=s=>LANES.map((l,i)=>[S[s][i],l]),diff=f=>{const b=team(0).map(q=>val(...q,f)),r=team(1).map(q=>val(...q,f));return b[0].map((_,i)=>b.reduce((a,v)=>a+v[i],0)-r.reduce((a,v)=>a+v[i],0))};
+const START={blue:{TOP:'Kayle',JUNGLE:'Viego',MIDDLE:'Viktor',BOTTOM:'Jinx',UTILITY:'Thresh'},red:{TOP:'Renekton',JUNGLE:'LeeSin',MIDDLE:'Ahri',BOTTOM:'Caitlyn',UTILITY:'Lux'}},Z=D.start||START;
+let S=[LANES.map(l=>Z.blue[l]),LANES.map(l=>Z.red[l])];
+const cross=k=>{const o=[];for(let i=1;i<k.length;i++)if(k[i-1]*k[i]<0)o.push(Math.round(P[i-1]+(P[i]-P[i-1])*k[i-1]/(k[i-1]-k[i])));return o};
+function say(k){const c=cross(k),m=Math.max(...k.map(Math.abs));if(!c.length)return k[0]>0?T.always:T.never;if(c.length===1)return k[0]<0?T.from(c[0]):T.until(c[0]);return T.mixed(P[k.indexOf(Math.max(...k))],P[k.indexOf(Math.min(...k))])}
+const names=Object.keys(C).sort((a,b)=>show(a).localeCompare(show(b)));
+function spark(s,k,c){const w=200,h=44,m=.75,y=v=>h/2-Math.max(-1,Math.min(1,v/m))*(h/2-3),x=i=>(P[i]-P[0])/(P.at(-1)-P[0])*w;s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');
+ sv(s,'line',{x1:0,x2:w,y1:h/2,y2:h/2,stroke:'var(--line)','vector-effect':'non-scaling-stroke'});sv(s,'polyline',{points:k.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:c,'stroke-width':2.5,'vector-effect':'non-scaling-stroke'})}
+function picks(){$('picks').replaceChildren(...LANES.map((l,i)=>{const row=el('div',null,'lane'),cell=s=>{const n=S[s][i],d=el('div',null,'side'+(s?' r':'')),q=el('select'),b=el('div',null,'spark'),g=document.createElementNS(NS,'svg'),k=val(n,l,'power');
+  q.id=`p${s}${i}`;q.setAttribute('aria-label',`${s?T.red:T.blue} ${T.lanes[i]}`);
+  const main=names.filter(m=>(C[m].lanes[l]?.games||0)>=100),rest=names.filter(m=>!main.includes(m));for(const [lab,set] of [[T.lanes[i],main],['…',rest]]){const o=el('optgroup');o.label=lab;for(const m of set){const p=el('option',show(m));p.value=m;o.append(p)}q.append(o)}
+  q.value=n;q.onchange=()=>{S[s][i]=q.value;draw();$(q.id).focus()};spark(g,k,s?'var(--red)':'var(--blue)');const games=C[n].lanes[l]?.games||0;b.append(g,el('small',say(k)+(games<100?` (${T.few(games)})`:'')));d.append(...(s?[b,q]:[q,b]));return d};
+  row.append(cell(0),el('b',T.lanes[i]),cell(1));return row}))}
+function chart(){const s=$('chart'),w=s.clientWidth,h=280,l=48,r=14,t=12,b=h-28,k=diff('power'),m=Math.max(.6,...k.map(Math.abs))*1.15;if(!w)return;s.replaceChildren();s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('aria-label',T.hpower);
+ const x=v=>l+(v-P[0])/(P.at(-1)-P[0])*(w-l-r),y=v=>t+(m-v)/(2*m)*(b-t),z=y(0),step=m>3?2:m>1.5?1:.5;
+ for(let v=-Math.floor(m/step)*step;v<=m;v+=step){sv(s,'line',{x1:l,x2:w-r,y1:y(v),y2:y(v),stroke:Math.abs(v)<1e-9?'var(--dim)':'var(--line)'});sv(s,'text',{x:l-6,y:y(v)+4,'text-anchor':'end'},Math.abs(v)<1e-9?'0':(v>0?'+':'−')+Math.abs(v)+'k')}
+ const p=k.map((v,i)=>x(P[i])+','+y(v)).join(' ');for(const [n,yy,hh,c] of [['u',0,z,'var(--blue)'],['d',z,h-z,'var(--red)']]){const q=sv(s,'clipPath',{id:n});sv(q,'rect',{x:0,y:yy,width:w,height:hh});sv(s,'polygon',{points:`${x(P[0])},${z} ${p} ${x(P.at(-1))},${z}`,fill:c,opacity:.3,'clip-path':`url(#${n})`})}
+ sv(s,'polyline',{points:p,fill:'none',stroke:'var(--ink)','stroke-width':2.5,'stroke-linejoin':'round'});sv(s,'text',{x:l+6,y:t+14,class:'k'},T.blue);sv(s,'text',{x:l+6,y:b-6,class:'k'},T.red);
+ for(let v=5;v<=30;v+=5)sv(s,'text',{x:x(v),y:h-6,'text-anchor':'middle'},T.min(v))}
+function comp(){const A=[0,1].map(s=>{const o={ap:0,damage:0,durability:0,cc:0,healing:0};for(const [n,l] of team(s)){const p=C[n].lanes[l]?.profile||C[n].profile;if(p){o.ap+=p[0]*p[1];o.damage+=p[1];o.durability+=p[2];o.cc+=p[3];o.healing+=p[4]}}o.share=o.ap/o.damage;return o});
+ $('dmg').replaceChildren(...A.map((o,s)=>{const d=el('div',null,'dmg'),k=el('div',null,'stack'),a=el('span',`${T.ad} ${100-pct(o.share)}%`,'ad'),p=el('span',`${T.ap} ${pct(o.share)}%`,'ap');a.style.width=100-pct(o.share)+'%';p.style.width=pct(o.share)+'%';if(o.share<.16)p.textContent='';if(o.share>.84)a.textContent='';k.append(...[a,p].filter((_,i)=>i?o.share>.005:o.share<.995));d.append(el('b',s?T.red:T.blue),k);return d}));
+ $('apnote').replaceChildren(...A.flatMap((o,s)=>{const q=D.ap_table.find(e=>o.share<=e.ap_to)||D.ap_table.at(-1);return [el('span',T.ap_row(s?T.red:T.blue,o.share,(q.win_rate*100).toFixed(1),q.teams.toLocaleString('en-US'))),el('br')]}));
+ $('cmp').replaceChildren(...Object.keys(T.cmp).map(f=>{const d=el('div',null,'cmp'),v=A.map(o=>o[f]/D.average[f]-1),side=s=>{const c=el('div'),i=el('i'),t=el('b',(v[s]>=.005?'+':v[s]<=-.005?'−':'')+Math.abs(Math.round(v[s]*100))+'%');i.style.cssText=`width:${Math.min(55,A[s][f]/D.average[f]*(f==='healing'?18:30))}%;background:var(--${s?'red':'blue'})`;c.append(...(s?[i,t]:[t,i]));return c},m=el('span',T.cmp[f]);d.append(side(0),m,side(1));return d}),el('p',T.avg,'dim'))}
+function draw(){picks();const a=sig(D.blue+team(0).reduce((s,q)=>s+val(...q,'alone'),0)-team(1).reduce((s,q)=>s+val(...q,'alone'),0)),b=pct(a);
+ $('fb').style.width=Math.max(34,Math.min(66,50+(a*100-50)*2))+'%';$('pb').textContent=b+'%';$('pr').textContent=100-b+'%';$('field').setAttribute('aria-label',`${T.blue} ${b}%, ${T.red} ${100-b}%`);
+ const k=diff('power'),c=[P[0],...cross(k),P.at(-1)],parts=[];for(let i=1;i<c.length;i++){const mid=(c[i-1]+c[i])/2;let j=1;while(P[j]<mid)j++;const v=k[j-1]+(k[j]-k[j-1])*(mid-P[j-1])/(P[j]-P[j-1]);parts.push(T.strong(v>0?T.blue:T.red,c[i-1],c[i]))}
+ $('when').textContent=Math.max(...k.map(Math.abs))<.1?T.even0:parts.length===1?T.all(k[5]>0?T.blue:T.red):parts.join(', ');chart();
+ const e=diff('curve');$('even').replaceChildren(...[15,20,25,30].map(m=>{const p=sig(e[D.minutes.indexOf(m)]),d=el('div'),w=p>=.5;d.append(el('span',T.min(m),'dim'),el('span',`${w?T.blue:T.red} ${Math.max(p,1-p)>.8?T.over:pct(w?p:1-p)+'%'}`,'num'));d.lastChild.style.color=pct(p)===50?'':`var(--${w?'blue':'red'})`;return d}));comp()}
+for(const n of ['title','intro','alone','hpick','ppick','hpower','ppower','heven','peven','hcomp','pcomp','n1','n2','swap'])$(n).textContent=T[n];$('nb').textContent=T.blue;$('nr').textContent=T.red;
+$('swap').onclick=()=>{S=[S[1],S[0]];draw()};draw();new ResizeObserver(chart).observe($('chart'));
+}</script></body></html>

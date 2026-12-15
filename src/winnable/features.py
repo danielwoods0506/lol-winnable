@@ -9,6 +9,7 @@ from winnable.data import COUNTERS
 
 BUFF_MINUTES = 3  # Baron and Elder buffs last about this long
 NEVER = 10_000
+LANES = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
 
 def game_states(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -72,3 +73,12 @@ def champion_matrix(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return (p.assign(sign=sign)
             .pivot_table(index="match_id", columns="champion_name", values="sign",
                          aggfunc="sum", fill_value=0.0))
+
+
+def draft_matrix(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """champion_matrix plus one column per champion in a lane ("Viktor|MIDDLE")."""
+    p = tables["fact_participant"]
+    lanes = p[p.team_position.isin(LANES)]
+    lanes = lanes.assign(champion_name=lanes.champion_name + "|" + lanes.team_position)
+    both = pd.concat([p, lanes], ignore_index=True)
+    return champion_matrix({"fact_participant": both}).astype("float32")

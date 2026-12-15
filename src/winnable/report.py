@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from winnable.data import load
-from winnable.features import champion_matrix, game_states
+from winnable.features import LANES, draft_matrix, game_states
 from winnable.model import WinModel
 
 FIRST_MINUTE = 5
@@ -79,16 +79,20 @@ def game_data(match_id: str, tables: dict[str, pd.DataFrame], model: WinModel,
     states = states[states.minute >= FIRST_MINUTE]
     if len(states) < 2:
         raise ValueError(f"{match_id} is too short to report on")
-    champions = champion_matrix(one).iloc[0]
+    champions = draft_matrix(one).iloc[0]
     ledger = model.ledger(states, champions)
 
     drafts = {}
+    weights = [model.at(m)[0] for m in ledger.minute]
     for team, g in one["fact_participant"].groupby("team_id"):
+        lane_order = g.team_position.map({lane: i for i, lane in enumerate(LANES)})
         values = []
-        for name in g.champion_name:
-            per_minute = [model.at(m)[0] for m in ledger.minute] if name in model.names else None
-            values.append({"name": name, "k": [round(float(w[name] / w["gold"]), 3)
-                                               for w in per_minute] if per_minute else None})
+        for p in g.iloc[lane_order.argsort(kind="stable")].itertuples():
+            name, lane = p.champion_name, f"{p.champion_name}|{p.team_position}"
+            known = name in model.names
+            values.append({"name": name, "k": [
+                round(float((w[name] + w.get(lane, 0)) / w["gold"]), 3) for w in weights]
+                if known else None})
         drafts[str(team)] = values
     items = [c for c in ledger if c not in ("minute", "lead_k", "blue_win")]
     return {"id": match_id, "server": match.server, "tier_group": match.tier_group,

@@ -6,11 +6,23 @@ import argparse
 import json
 from pathlib import Path
 
+import pandas as pd
+
 from winnable.data import load
+from winnable.draft import (
+    PENALTY,
+    composition_table,
+    compositions,
+    fit_draft_only,
+    page_data,
+    read_profiles,
+)
+from winnable.draft_tests import draft_only_tests, even_game_calibration, in_game_tests
 from winnable.evaluate import champion_values, evaluate_layers, transfer
 from winnable.exchange import exchange_table, robustness_table
-from winnable.features import champion_matrix, game_states
+from winnable.features import champion_matrix, draft_matrix, game_states
 from winnable.model import fit_model, report_calibration, term_tests
+from winnable.power import curve_table, gains, power_curves, power_tests, server_agreement
 from winnable.surrender import hazard_calibration, winnability_table
 from winnable.taking import add_takes, taking_table
 
@@ -32,9 +44,28 @@ def run(data_dir: Path, out: Path, servers: list[str], charts: bool = True) -> N
     results["surrender_hazard"] = hazard_calibration(states)
     results["taking"] = taking_table(add_takes(states, tables))
     shown = states[states.minute.between(5, 40)].reset_index(drop=True)
-    results["term_tests"] = term_tests(shown, champions)
-    results["report_calibration"] = report_calibration(shown, champions)
-    fit_model(states, champions).save(out / "model.json")
+    drafts = draft_matrix(tables)
+    results["term_tests"] = term_tests(shown, drafts)
+    results["report_calibration"] = report_calibration(shown, drafts)
+    model = fit_model(states, drafts)
+    model.save(out / "model.json")
+
+    profiles = read_profiles()
+    teams = compositions(tables, profiles)
+    wins = (match.set_index("match_id").winning_team_id == 100).astype(int).loc[drafts.index]
+    results["ap_share"] = composition_table(teams)
+    results["draft_tests"] = pd.concat([in_game_tests(states, tables, drafts),
+                                        draft_only_tests(wins, drafts, teams, PENALTY)])
+
+    results["draft_calibration"] = even_game_calibration(shown, drafts)
+    moved = gains(states, model)
+    power = power_curves(moved, drafts)
+    results["power_curves"] = curve_table(power, drafts)
+    results["power_tests"] = power_tests(moved, drafts)
+    if len(servers) > 1:
+        results["power_agreement"] = server_agreement(moved, drafts)
+    page = page_data(model, fit_draft_only(wins, drafts), drafts, power, teams, profiles)
+    (out / "draft.json").write_text(json.dumps(page, separators=(",", ":")) + "\n")
     if len(servers) > 1:
         results["transfer"] = transfer(states, champions)
     for name, table in results.items():

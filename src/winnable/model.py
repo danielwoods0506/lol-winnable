@@ -14,15 +14,24 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import scipy.sparse as sp
 
-from winnable.evaluate import CHAMPION_PENALTY, SMALL, calibration, log_loss
-from winnable.logit import fit_logit, sigmoid
+from winnable.evaluate import CHAMPION_PENALTY, calibration, log_loss
+from winnable.logit import fit_sparse, sigmoid
 
 ANCHORS = (5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35)
 # first anchor at which each term is used
 TERMS = {"dragons": 8, "inhibitors": 23, "soul": 23, "baron": 29}
 # tried, but predictions of unseen games did not improve (results/term_tests.csv)
 LEFT_OUT = {"grubs": 11, "heralds": 17, "towers": 11, "elder": 32}
+
+LANE_PENALTY = 150.0
+# a champion's curve = level + slope * t + bend * (t^2 - 1), each with its own extra shrinkage
+CURVE = ((np.ones_like, 6.0), (lambda t: t, 12.0), (lambda t: t**2 - 1, 30.0))
+
+
+def curve_time(minute: float) -> float:
+    return (minute - 20) / 10
 
 
 @dataclass(frozen=True)
@@ -54,15 +63,16 @@ class WinModel:
 
     def predict(self, states: pd.DataFrame, champions: pd.DataFrame) -> np.ndarray:
         """Chance that blue wins, for many matches at once."""
-        base = [n for n in self.names if n not in champions.columns]
-        C = champions.reindex(states.match_id).to_numpy()
+        base = self.names[:3] + [t for t in TERMS | LEFT_OUT if t in self.names]
+        known = [c for c in champions.columns if c in self.names]
+        C, row = champions[known].to_numpy(), champions.index.get_indexer(states.match_id)
         p = np.empty(len(states))
         for minute, idx in states.groupby("minute").indices.items():
             w, slope = self.at(minute)
             s = states.iloc[idx]
             z = w["intercept"] + w["gold"] * s.gold + w["xp"] * (s.xp - slope * s.gold)
             z = z + s[base[3:]].to_numpy() @ w[base[3:]].to_numpy()
-            p[idx] = sigmoid(z.to_numpy() + C[idx] @ w[champions.columns].to_numpy())
+            p[idx] = sigmoid(z.to_numpy() + (C @ w[known].to_numpy())[row[idx]])
         return p
 
     def save(self, path: Path) -> None:
@@ -77,27 +87,58 @@ class WinModel:
         return cls(d["anchors"], d["names"], np.array(d["weights"]), np.array(d["xp_slope"]))
 
 
+def draft_penalty(names: list[str], champion: float, lane: float) -> np.ndarray:
+    return np.array([lane if "|" in n else champion for n in names])
+
+
+def centre(weights: np.ndarray, champions: pd.DataFrame) -> np.ndarray:
+    """Make 0 the average pick: over all champions, and over the champions of each lane.
+
+    With five players a side these constants cancel out, so predictions don't change.
+    """
+    picks = champions.abs().sum().to_numpy()
+    lane = pd.Series([n.partition("|")[2] for n in champions.columns])
+    out = weights.copy()
+    for idx in lane.groupby(lane).indices.values():
+        out[idx] -= np.average(out[idx], weights=picks[idx])
+    return out
+
+
 def fit_model(states: pd.DataFrame, champions: pd.DataFrame,
               terms: tuple[str, ...] = tuple(TERMS)) -> WinModel:
+    """All anchors at once. Gold and objectives get free weights at each anchor; a champion gets
+    one smooth curve over the game, so a minute with few games borrows from the others."""
     first = TERMS | LEFT_OUT
-    picks = champions.abs().sum().to_numpy()
     names = ["intercept", "gold", "xp", *terms, *champions.columns]
-    weights, slopes = np.zeros((len(ANCHORS), len(names))), np.zeros(len(ANCHORS))
+    slopes, blocks, index, y, time, scales = np.zeros(len(ANCHORS)), [], [], [], [], []
     for i, anchor in enumerate(ANCHORS):
-        w = states[states.minute.between(anchor - 1, anchor + 1)]
+        w = states[states.minute == anchor]
         slopes[i] = np.polyfit(w.gold, w.xp, 1)[0]
         used = [t for t in terms if anchor >= first[t]]
-        X = np.column_stack([w.gold, w.xp - slopes[i] * w.gold, w[used],
-                             champions.reindex(w.match_id).to_numpy()])
-        # three minutes per match count as one match's worth of evidence, so triple the penalty
-        penalty = np.r_[np.full(2 + len(used), SMALL),
-                        np.full(champions.shape[1], 3 * CHAMPION_PENALTY)]
-        beta = fit_logit(X, w.blue_win.to_numpy(), penalty).beta
-        # centre on the average pick: cancels out 5 v 5, and makes each champion readable alone
-        k = champions.shape[1]
-        beta[-k:] -= np.average(beta[-k:], weights=picks)
-        where = [names.index(n) for n in ["intercept", "gold", "xp", *used, *champions.columns]]
-        weights[i, where] = beta
+        X = np.column_stack([np.ones(len(w)), w.gold, w.xp - slopes[i] * w.gold, w[used]])
+        scale = np.r_[1, np.maximum(X[:, 1:].std(axis=0), 1e-6)]
+        blocks.append(sp.csr_matrix(X / scale))
+        scales.append((["intercept", "gold", "xp", *used], scale))
+        index.append(champions.index.get_indexer(w.match_id))
+        y.append(w.blue_win.to_numpy(dtype=float))
+        time.append(np.full(len(w), curve_time(anchor)))
+    D = sp.csr_matrix(champions.to_numpy())[np.concatenate(index)]
+    tau = np.concatenate(time)
+    B = sp.block_diag(blocks).tocsr()
+    base = draft_penalty(list(champions.columns), CHAMPION_PENALTY, LANE_PENALTY)
+    X = sp.hstack([B, *(sp.diags(shape(tau)) @ D for shape, _ in CURVE)]).tocsr()
+    beta = fit_sparse(X, np.concatenate(y),
+                      np.r_[np.full(B.shape[1], 1e-4), *(base * k for _, k in CURVE)])
+
+    weights, at = np.zeros((len(ANCHORS), len(names))), 0
+    for i, (used, scale) in enumerate(scales):
+        weights[i, [names.index(n) for n in used]] = beta[at:at + len(used)] / scale
+        at += len(used)
+    parts = beta[at:].reshape(len(CURVE), -1)
+    for i, anchor in enumerate(ANCHORS):
+        t = np.array([float(curve_time(anchor))])
+        curve = sum(float(shape(t)[0]) * p for (shape, _), p in zip(CURVE, parts, strict=True))
+        weights[i, -champions.shape[1]:] = centre(curve, champions)
     return WinModel(list(ANCHORS), names, weights, slopes)
 
 

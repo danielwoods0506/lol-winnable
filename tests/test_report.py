@@ -27,6 +27,7 @@ def tables():
             "dragons": [i // 7 for i in range(n)], "kills": [i // 2 for i in range(n)]}
     red = {"total_gold": [550 * i for i in range(n)], "total_xp": [520 * i for i in range(n)]}
     players = pd.DataFrame({"match_id": "a", "team_id": [100, 200], "champion_name": CHAMPIONS,
+                            "team_position": "MIDDLE",
                             "server": "na"})
     return {"fact_match": matches(["a"]), "fact_participant": players,
             "fact_team_minute": team_minutes("a", range(n), blue, red)}
