@@ -1,0 +1,401 @@
+window,item,gold_k,ci_low,ci_high,log_odds_per_1k_gold,matches,run
+10-12,dragons,0.5122,0.4193,0.6051,0.5095,11647,main
+10-12,grubs,0.2193,0.1203,0.3183,0.5095,11647,main
+10-12,towers,-0.3558,-0.6083,-0.1034,0.5095,11647,main
+13-15,dragons,0.5945,0.5008,0.6881,0.4279,11643,main
+13-15,grubs,0.1708,0.0502,0.2915,0.4279,11643,main
+13-15,towers,-0.1748,-0.2995,-0.0501,0.4279,11643,main
+13-15,2 dragons,1.189,1.0017,1.3762,0.4279,11643,main
+13-15,3 grubs,0.1708,0.0502,0.2915,0.4279,11643,main
+13-15,2 dragons minus 3 grubs,1.0181,0.8087,1.2275,0.4279,11643,main
+16-19,dragons,0.7414,0.6306,0.8522,0.3482,10895,main
+16-19,grubs,0.0406,-0.1185,0.1998,0.3482,10895,main
+16-19,towers,0.0271,-0.0819,0.1362,0.3482,10895,main
+16-19,heralds,0.3268,0.1577,0.496,0.3482,10895,main
+16-19,2 dragons,1.4829,1.2613,1.7045,0.3482,10895,main
+16-19,3 grubs,0.0406,-0.1185,0.1998,0.3482,10895,main
+16-19,2 dragons minus 3 grubs,1.4422,1.1766,1.7079,0.3482,10895,main
+20-24,dragons,0.7246,0.6101,0.839,0.3236,10201,main
+20-24,grubs,-0.0549,-0.2478,0.1381,0.3236,10201,main
+20-24,towers,0.0481,-0.0642,0.1604,0.3236,10201,main
+20-24,heralds,0.2153,0.0271,0.4034,0.3236,10201,main
+20-24,soul,2.4939,1.1301,3.8576,0.3236,10201,main
+20-24,baron,-0.1113,-0.4858,0.2633,0.3236,10201,main
+20-24,inhibitors,0.798,0.1014,1.4947,0.3236,10201,main
+20-24,2 dragons,1.4491,1.2202,1.6781,0.3236,10201,main
+20-24,3 grubs,-0.0549,-0.2478,0.1381,0.3236,10201,main
+20-24,2 dragons minus 3 grubs,1.504,1.2029,1.8051,0.3236,10201,main
+20-24,soul (4 dragons in total),4.6676,3.2573,6.0779,0.3236,10201,main
+25-29,dragons,0.746,0.5956,0.8965,0.2955,7999,main
+25-29,grubs,-0.1165,-0.3717,0.1386,0.2955,7999,main
+25-29,towers,0.095,-0.0365,0.2265,0.2955,7999,main
+25-29,heralds,0.0278,-0.2158,0.2714,0.2955,7999,main
+25-29,soul,1.9767,1.1715,2.7819,0.2955,7999,main
+25-29,baron,0.1021,-0.223,0.4272,0.2955,7999,main
+25-29,inhibitors,0.5521,0.1336,0.9706,0.2955,7999,main
+25-29,2 dragons,1.4921,1.1911,1.793,0.2955,7999,main
+25-29,3 grubs,-0.1165,-0.3717,0.1386,0.2955,7999,main
+25-29,2 dragons minus 3 grubs,1.6086,1.2056,2.0116,0.2955,7999,main
+25-29,soul (4 dragons in total),4.2148,3.393,5.0365,0.2955,7999,main
+30-34,dragons,0.6427,0.3815,0.9039,0.258,4410,main
+30-34,grubs,-0.2394,-0.6226,0.1439,0.258,4410,main
+30-34,towers,0.0818,-0.1001,0.2638,0.258,4410,main
+30-34,heralds,-0.0731,-0.4387,0.2926,0.258,4410,main
+30-34,soul,2.1344,1.2663,3.0025,0.258,4410,main
+30-34,baron,0.3594,-0.1246,0.8434,0.258,4410,main
+30-34,inhibitors,0.7372,0.2907,1.1837,0.258,4410,main
+30-34,elder,0.5945,-1.1118,2.3008,0.258,4410,main
+30-34,2 dragons,1.2854,0.763,1.8079,0.258,4410,main
+30-34,3 grubs,-0.2394,-0.6226,0.1439,0.258,4410,main
+30-34,2 dragons minus 3 grubs,1.5248,0.8647,2.1849,0.258,4410,main
+30-34,soul (4 dragons in total),4.0625,3.2217,4.9033,0.258,4410,main
+10-12,dragons,0.5057,0.4095,0.6018,0.5176,11647,+ kill difference
+10-12,grubs,0.2167,0.1185,0.3149,0.5176,11647,+ kill difference
+10-12,towers,-0.3645,-0.6144,-0.1147,0.5176,11647,+ kill difference
+13-15,dragons,0.6039,0.5039,0.704,0.4187,11643,+ kill difference
+13-15,grubs,0.1729,0.0493,0.2965,0.4187,11643,+ kill difference
+13-15,towers,-0.1649,-0.2943,-0.0356,0.4187,11643,+ kill difference
+13-15,2 dragons,1.2078,1.0077,1.408,0.4187,11643,+ kill difference
+13-15,3 grubs,0.1729,0.0493,0.2965,0.4187,11643,+ kill difference
+13-15,2 dragons minus 3 grubs,1.0349,0.815,1.2549,0.4187,11643,+ kill difference
+16-19,dragons,0.743,0.6276,0.8584,0.3471,10895,+ kill difference
+16-19,grubs,0.0404,-0.1193,0.2002,0.3471,10895,+ kill difference
+16-19,towers,0.0286,-0.0833,0.1405,0.3471,10895,+ kill difference
+16-19,heralds,0.3277,0.1573,0.4981,0.3471,10895,+ kill difference
+16-19,2 dragons,1.486,1.2551,1.7168,0.3471,10895,+ kill difference
+16-19,3 grubs,0.0404,-0.1193,0.2002,0.3471,10895,+ kill difference
+16-19,2 dragons minus 3 grubs,1.4455,1.1711,1.7199,0.3471,10895,+ kill difference
+20-24,dragons,0.708,0.5979,0.8181,0.3397,10201,+ kill difference
+20-24,grubs,-0.0476,-0.2315,0.1363,0.3397,10201,+ kill difference
+20-24,towers,0.032,-0.0756,0.1397,0.3397,10201,+ kill difference
+20-24,heralds,0.2175,0.0384,0.3965,0.3397,10201,+ kill difference
+20-24,soul,2.3633,1.0583,3.6683,0.3397,10201,+ kill difference
+20-24,baron,-0.1683,-0.5283,0.1918,0.3397,10201,+ kill difference
+20-24,inhibitors,0.7824,0.119,1.4458,0.3397,10201,+ kill difference
+20-24,2 dragons,1.4161,1.1959,1.6363,0.3397,10201,+ kill difference
+20-24,3 grubs,-0.0476,-0.2315,0.1363,0.3397,10201,+ kill difference
+20-24,2 dragons minus 3 grubs,1.4637,1.1741,1.7532,0.3397,10201,+ kill difference
+20-24,soul (4 dragons in total),4.4874,3.1339,5.841,0.3397,10201,+ kill difference
+25-29,dragons,0.734,0.595,0.873,0.3201,7999,+ kill difference
+25-29,grubs,-0.1014,-0.3368,0.1341,0.3201,7999,+ kill difference
+25-29,towers,0.0716,-0.0495,0.1928,0.3201,7999,+ kill difference
+25-29,heralds,0.0582,-0.1671,0.2836,0.3201,7999,+ kill difference
+25-29,soul,1.8066,1.0591,2.554,0.3201,7999,+ kill difference
+25-29,baron,-0.0016,-0.3053,0.3022,0.3201,7999,+ kill difference
+25-29,inhibitors,0.5506,0.1647,0.9365,0.3201,7999,+ kill difference
+25-29,2 dragons,1.468,1.1899,1.7461,0.3201,7999,+ kill difference
+25-29,3 grubs,-0.1014,-0.3368,0.1341,0.3201,7999,+ kill difference
+25-29,2 dragons minus 3 grubs,1.5694,1.1971,1.9416,0.3201,7999,+ kill difference
+25-29,soul (4 dragons in total),4.0086,3.2451,4.772,0.3201,7999,+ kill difference
+30-34,dragons,0.6448,0.4066,0.8829,0.2833,4410,+ kill difference
+30-34,grubs,-0.2226,-0.5714,0.1262,0.2833,4410,+ kill difference
+30-34,towers,0.0613,-0.1032,0.2258,0.2833,4410,+ kill difference
+30-34,heralds,-0.0079,-0.3436,0.3279,0.2833,4410,+ kill difference
+30-34,soul,1.9524,1.1581,2.7466,0.2833,4410,+ kill difference
+30-34,baron,0.1951,-0.2489,0.639,0.2833,4410,+ kill difference
+30-34,inhibitors,0.7361,0.3298,1.1424,0.2833,4410,+ kill difference
+30-34,elder,0.3366,-1.2293,1.9025,0.2833,4410,+ kill difference
+30-34,2 dragons,1.2896,0.8133,1.7659,0.2833,4410,+ kill difference
+30-34,3 grubs,-0.2226,-0.5714,0.1262,0.2833,4410,+ kill difference
+30-34,2 dragons minus 3 grubs,1.5122,0.911,2.1134,0.2833,4410,+ kill difference
+30-34,soul (4 dragons in total),3.8867,3.1219,4.6516,0.2833,4410,+ kill difference
+10-12,dragons,0.5032,0.4116,0.5947,0.5217,11647,+ gold lead 3 min earlier
+10-12,grubs,0.2191,0.1224,0.3158,0.5217,11647,+ gold lead 3 min earlier
+10-12,towers,-0.3551,-0.6014,-0.1087,0.5217,11647,+ gold lead 3 min earlier
+13-15,dragons,0.5986,0.5033,0.6939,0.4239,11643,+ gold lead 3 min earlier
+13-15,grubs,0.1711,0.0493,0.2929,0.4239,11643,+ gold lead 3 min earlier
+13-15,towers,-0.1755,-0.3015,-0.0494,0.4239,11643,+ gold lead 3 min earlier
+13-15,2 dragons,1.1972,1.0066,1.3878,0.4239,11643,+ gold lead 3 min earlier
+13-15,3 grubs,0.1711,0.0493,0.2929,0.4239,11643,+ gold lead 3 min earlier
+13-15,2 dragons minus 3 grubs,1.0261,0.8131,1.2391,0.4239,11643,+ gold lead 3 min earlier
+16-19,dragons,0.691,0.5926,0.7893,0.3868,10895,+ gold lead 3 min earlier
+16-19,grubs,0.0461,-0.097,0.1892,0.3868,10895,+ gold lead 3 min earlier
+16-19,towers,0.042,-0.0567,0.1407,0.3868,10895,+ gold lead 3 min earlier
+16-19,heralds,0.3035,0.1522,0.4549,0.3868,10895,+ gold lead 3 min earlier
+16-19,2 dragons,1.3819,1.1852,1.5787,0.3868,10895,+ gold lead 3 min earlier
+16-19,3 grubs,0.0461,-0.097,0.1892,0.3868,10895,+ gold lead 3 min earlier
+16-19,2 dragons minus 3 grubs,1.3358,1.0984,1.5732,0.3868,10895,+ gold lead 3 min earlier
+20-24,dragons,0.6686,0.5704,0.7669,0.3682,10201,+ gold lead 3 min earlier
+20-24,grubs,-0.0454,-0.2145,0.1236,0.3682,10201,+ gold lead 3 min earlier
+20-24,towers,0.0987,-0.003,0.2003,0.3682,10201,+ gold lead 3 min earlier
+20-24,heralds,0.2195,0.0546,0.3843,0.3682,10201,+ gold lead 3 min earlier
+20-24,soul,2.1388,0.9447,3.3328,0.3682,10201,+ gold lead 3 min earlier
+20-24,baron,-0.1817,-0.5076,0.1443,0.3682,10201,+ gold lead 3 min earlier
+20-24,inhibitors,0.6773,0.065,1.2896,0.3682,10201,+ gold lead 3 min earlier
+20-24,2 dragons,1.3373,1.1407,1.5338,0.3682,10201,+ gold lead 3 min earlier
+20-24,3 grubs,-0.0454,-0.2145,0.1236,0.3682,10201,+ gold lead 3 min earlier
+20-24,2 dragons minus 3 grubs,1.3827,1.1219,1.6435,0.3682,10201,+ gold lead 3 min earlier
+20-24,soul (4 dragons in total),4.1447,2.9157,5.3737,0.3682,10201,+ gold lead 3 min earlier
+25-29,dragons,0.6629,0.5436,0.7821,0.3663,7999,+ gold lead 3 min earlier
+25-29,grubs,-0.1031,-0.308,0.1018,0.3663,7999,+ gold lead 3 min earlier
+25-29,towers,0.1764,0.0659,0.2869,0.3663,7999,+ gold lead 3 min earlier
+25-29,heralds,0.0647,-0.1318,0.2613,0.3663,7999,+ gold lead 3 min earlier
+25-29,soul,1.4339,0.7902,2.0775,0.3663,7999,+ gold lead 3 min earlier
+25-29,baron,-0.1583,-0.4199,0.1034,0.3663,7999,+ gold lead 3 min earlier
+25-29,inhibitors,0.4184,0.0822,0.7545,0.3663,7999,+ gold lead 3 min earlier
+25-29,2 dragons,1.3257,1.0873,1.5642,0.3663,7999,+ gold lead 3 min earlier
+25-29,3 grubs,-0.1031,-0.308,0.1018,0.3663,7999,+ gold lead 3 min earlier
+25-29,2 dragons minus 3 grubs,1.4288,1.1091,1.7485,0.3663,7999,+ gold lead 3 min earlier
+25-29,soul (4 dragons in total),3.4225,2.7784,4.0666,0.3663,7999,+ gold lead 3 min earlier
+30-34,dragons,0.5344,0.357,0.7118,0.3772,4410,+ gold lead 3 min earlier
+30-34,grubs,-0.1744,-0.4363,0.0876,0.3772,4410,+ gold lead 3 min earlier
+30-34,towers,0.207,0.0747,0.3393,0.3772,4410,+ gold lead 3 min earlier
+30-34,heralds,-0.0083,-0.2588,0.2423,0.3772,4410,+ gold lead 3 min earlier
+30-34,soul,1.2499,0.6582,1.8417,0.3772,4410,+ gold lead 3 min earlier
+30-34,baron,-0.2312,-0.5571,0.0946,0.3772,4410,+ gold lead 3 min earlier
+30-34,inhibitors,0.4991,0.1955,0.8027,0.3772,4410,+ gold lead 3 min earlier
+30-34,elder,-0.3221,-1.4847,0.8406,0.3772,4410,+ gold lead 3 min earlier
+30-34,2 dragons,1.0688,0.714,1.4235,0.3772,4410,+ gold lead 3 min earlier
+30-34,3 grubs,-0.1744,-0.4363,0.0876,0.3772,4410,+ gold lead 3 min earlier
+30-34,2 dragons minus 3 grubs,1.2431,0.7967,1.6896,0.3772,4410,+ gold lead 3 min earlier
+30-34,soul (4 dragons in total),2.8531,2.3107,3.3954,0.3772,4410,+ gold lead 3 min earlier
+10-12,dragons,0.5479,0.4097,0.6861,0.5145,5823,server = kr
+10-12,grubs,0.2164,0.0732,0.3595,0.5145,5823,server = kr
+10-12,towers,-0.2012,-0.5712,0.1688,0.5145,5823,server = kr
+13-15,dragons,0.64,0.5005,0.7795,0.4313,5820,server = kr
+13-15,grubs,0.1117,-0.0616,0.285,0.4313,5820,server = kr
+13-15,towers,-0.1291,-0.3043,0.0461,0.4313,5820,server = kr
+13-15,2 dragons,1.28,1.001,1.559,0.4313,5820,server = kr
+13-15,3 grubs,0.1117,-0.0616,0.285,0.4313,5820,server = kr
+13-15,2 dragons minus 3 grubs,1.1683,0.8597,1.4769,0.4313,5820,server = kr
+16-19,dragons,0.7698,0.6062,0.9333,0.3495,5306,server = kr
+16-19,grubs,-0.0902,-0.321,0.1406,0.3495,5306,server = kr
+16-19,towers,0.0349,-0.121,0.1908,0.3495,5306,server = kr
+16-19,heralds,0.4325,0.186,0.679,0.3495,5306,server = kr
+16-19,2 dragons,1.5395,1.2125,1.8666,0.3495,5306,server = kr
+16-19,3 grubs,-0.0902,-0.321,0.1406,0.3495,5306,server = kr
+16-19,2 dragons minus 3 grubs,1.6297,1.2336,2.0259,0.3495,5306,server = kr
+20-24,dragons,0.7376,0.5751,0.9001,0.3357,4876,server = kr
+20-24,grubs,-0.192,-0.4671,0.083,0.3357,4876,server = kr
+20-24,towers,-0.0205,-0.1733,0.1322,0.3357,4876,server = kr
+20-24,heralds,0.356,0.0892,0.6227,0.3357,4876,server = kr
+20-24,soul,3.7693,0.9194,6.6193,0.3357,4876,server = kr
+20-24,baron,-0.1952,-0.7203,0.3299,0.3357,4876,server = kr
+20-24,inhibitors,0.6171,-0.3462,1.5804,0.3357,4876,server = kr
+20-24,2 dragons,1.4752,1.1503,1.8002,0.3357,4876,server = kr
+20-24,3 grubs,-0.192,-0.4671,0.083,0.3357,4876,server = kr
+20-24,2 dragons minus 3 grubs,1.6672,1.2305,2.104,0.3357,4876,server = kr
+20-24,soul (4 dragons in total),5.9822,3.0749,8.8894,0.3357,4876,server = kr
+25-29,dragons,0.7507,0.5406,0.9607,0.3121,3724,server = kr
+25-29,grubs,-0.2742,-0.6403,0.0919,0.3121,3724,server = kr
+25-29,towers,-0.0362,-0.2164,0.1439,0.3121,3724,server = kr
+25-29,heralds,0.2476,-0.0923,0.5876,0.3121,3724,server = kr
+25-29,soul,2.2495,1.06,3.439,0.3121,3724,server = kr
+25-29,baron,0.0907,-0.3592,0.5406,0.3121,3724,server = kr
+25-29,inhibitors,0.9157,0.3117,1.5197,0.3121,3724,server = kr
+25-29,2 dragons,1.5014,1.0812,1.9215,0.3121,3724,server = kr
+25-29,3 grubs,-0.2742,-0.6403,0.0919,0.3121,3724,server = kr
+25-29,2 dragons minus 3 grubs,1.7756,1.1994,2.3517,0.3121,3724,server = kr
+25-29,soul (4 dragons in total),4.5015,3.267,5.736,0.3121,3724,server = kr
+30-34,dragons,0.8505,0.4615,1.2395,0.2559,1990,server = kr
+30-34,grubs,-0.6953,-1.296,-0.0946,0.2559,1990,server = kr
+30-34,towers,0.0592,-0.2173,0.3358,0.2559,1990,server = kr
+30-34,heralds,0.1649,-0.3862,0.716,0.2559,1990,server = kr
+30-34,soul,2.4342,1.0458,3.8227,0.2559,1990,server = kr
+30-34,baron,0.7512,-0.0305,1.5329,0.2559,1990,server = kr
+30-34,inhibitors,0.6856,0.0075,1.3637,0.2559,1990,server = kr
+30-34,elder,0.1351,-2.9397,3.2098,0.2559,1990,server = kr
+30-34,2 dragons,1.701,0.923,2.479,0.2559,1990,server = kr
+30-34,3 grubs,-0.6953,-1.296,-0.0946,0.2559,1990,server = kr
+30-34,2 dragons minus 3 grubs,2.3963,1.3726,3.4201,0.2559,1990,server = kr
+30-34,soul (4 dragons in total),4.9858,3.5542,6.4174,0.2559,1990,server = kr
+10-12,dragons,0.489,0.3628,0.6153,0.5041,5824,server = na
+10-12,grubs,0.2246,0.087,0.3622,0.5041,5824,server = na
+10-12,towers,-0.5172,-0.8615,-0.1729,0.5041,5824,server = na
+13-15,dragons,0.5609,0.4345,0.6873,0.4247,5823,server = na
+13-15,grubs,0.2248,0.0566,0.393,0.4247,5823,server = na
+13-15,towers,-0.2217,-0.3989,-0.0445,0.4247,5823,server = na
+13-15,2 dragons,1.1218,0.869,1.3745,0.4247,5823,server = na
+13-15,3 grubs,0.2248,0.0566,0.393,0.4247,5823,server = na
+13-15,2 dragons minus 3 grubs,0.897,0.6118,1.1822,0.4247,5823,server = na
+16-19,dragons,0.7188,0.568,0.8697,0.347,5589,server = na
+16-19,grubs,0.1585,-0.0619,0.3789,0.347,5589,server = na
+16-19,towers,0.0235,-0.1293,0.1763,0.347,5589,server = na
+16-19,heralds,0.2232,-0.0104,0.4567,0.347,5589,server = na
+16-19,2 dragons,1.4377,1.136,1.7394,0.347,5589,server = na
+16-19,3 grubs,0.1585,-0.0619,0.3789,0.347,5589,server = na
+16-19,2 dragons minus 3 grubs,1.2792,0.9211,1.6372,0.347,5589,server = na
+20-24,dragons,0.7124,0.5512,0.8736,0.3137,5325,server = na
+20-24,grubs,0.0704,-0.2003,0.3411,0.3137,5325,server = na
+20-24,towers,0.1135,-0.0511,0.278,0.3137,5325,server = na
+20-24,heralds,0.0817,-0.1843,0.3478,0.3137,5325,server = na
+20-24,soul,2.1982,0.5949,3.8015,0.3137,5325,server = na
+20-24,baron,-0.0415,-0.5744,0.4914,0.3137,5325,server = na
+20-24,inhibitors,1.01,0.0123,2.0076,0.3137,5325,server = na
+20-24,2 dragons,1.4248,1.1023,1.7472,0.3137,5325,server = na
+20-24,3 grubs,0.0704,-0.2003,0.3411,0.3137,5325,server = na
+20-24,2 dragons minus 3 grubs,1.3544,0.9398,1.769,0.3137,5325,server = na
+20-24,soul (4 dragons in total),4.3354,2.6582,6.0125,0.3137,5325,server = na
+25-29,dragons,0.7385,0.5226,0.9544,0.2818,4275,server = na
+25-29,grubs,0.0204,-0.3365,0.3773,0.2818,4275,server = na
+25-29,towers,0.2232,0.0313,0.4151,0.2818,4275,server = na
+25-29,heralds,-0.1714,-0.5233,0.1805,0.2818,4275,server = na
+25-29,soul,1.8974,0.7984,2.9963,0.2818,4275,server = na
+25-29,baron,0.1089,-0.3597,0.5775,0.2818,4275,server = na
+25-29,inhibitors,0.2183,-0.3613,0.7979,0.2818,4275,server = na
+25-29,2 dragons,1.477,1.0452,1.9088,0.2818,4275,server = na
+25-29,3 grubs,0.0204,-0.3365,0.3773,0.2818,4275,server = na
+25-29,2 dragons minus 3 grubs,1.4566,0.8897,2.0234,0.2818,4275,server = na
+25-29,soul (4 dragons in total),4.1128,3.0031,5.2226,0.2818,4275,server = na
+30-34,dragons,0.4067,0.0512,0.7623,0.2619,2420,server = na
+30-34,grubs,0.0994,-0.3981,0.5968,0.2619,2420,server = na
+30-34,towers,0.1182,-0.1226,0.3589,0.2619,2420,server = na
+30-34,heralds,-0.232,-0.7214,0.2575,0.2619,2420,server = na
+30-34,soul,2.1807,1.0465,3.3149,0.2619,2420,server = na
+30-34,baron,-0.0047,-0.619,0.6096,0.2619,2420,server = na
+30-34,inhibitors,0.7711,0.1762,1.366,0.2619,2420,server = na
+30-34,elder,0.5282,-1.4207,2.4771,0.2619,2420,server = na
+30-34,2 dragons,0.8135,0.1024,1.5246,0.2619,2420,server = na
+30-34,3 grubs,0.0994,-0.3981,0.5968,0.2619,2420,server = na
+30-34,2 dragons minus 3 grubs,0.7141,-0.1653,1.5935,0.2619,2420,server = na
+30-34,soul (4 dragons in total),3.4009,2.3715,4.4303,0.2619,2420,server = na
+10-12,dragons,0.4783,0.317,0.6396,0.5043,3898,tier_group = diamond_master
+10-12,grubs,0.1695,-0.0017,0.3407,0.5043,3898,tier_group = diamond_master
+10-12,towers,-0.4048,-0.8437,0.034,0.5043,3898,tier_group = diamond_master
+13-15,dragons,0.5263,0.3651,0.6875,0.4173,3897,tier_group = diamond_master
+13-15,grubs,0.0849,-0.1265,0.2964,0.4173,3897,tier_group = diamond_master
+13-15,towers,-0.0886,-0.3143,0.137,0.4173,3897,tier_group = diamond_master
+13-15,2 dragons,1.0526,0.7303,1.3749,0.4173,3897,tier_group = diamond_master
+13-15,3 grubs,0.0849,-0.1265,0.2964,0.4173,3897,tier_group = diamond_master
+13-15,2 dragons minus 3 grubs,0.9677,0.6007,1.3346,0.4173,3897,tier_group = diamond_master
+16-19,dragons,0.6353,0.4513,0.8193,0.3495,3683,tier_group = diamond_master
+16-19,grubs,-0.0796,-0.3507,0.1915,0.3495,3683,tier_group = diamond_master
+16-19,towers,0.0731,-0.1134,0.2597,0.3495,3683,tier_group = diamond_master
+16-19,heralds,0.142,-0.1421,0.4262,0.3495,3683,tier_group = diamond_master
+16-19,2 dragons,1.2705,0.9026,1.6385,0.3495,3683,tier_group = diamond_master
+16-19,3 grubs,-0.0796,-0.3507,0.1915,0.3495,3683,tier_group = diamond_master
+16-19,2 dragons minus 3 grubs,1.3501,0.895,1.8053,0.3495,3683,tier_group = diamond_master
+20-24,dragons,0.6399,0.4565,0.8232,0.3403,3488,tier_group = diamond_master
+20-24,grubs,-0.1266,-0.4415,0.1883,0.3403,3488,tier_group = diamond_master
+20-24,towers,-0.0133,-0.1899,0.1634,0.3403,3488,tier_group = diamond_master
+20-24,heralds,0.0229,-0.2824,0.3282,0.3403,3488,tier_group = diamond_master
+20-24,soul,2.602,0.4833,4.7207,0.3403,3488,tier_group = diamond_master
+20-24,baron,0.2637,-0.3249,0.8522,0.3403,3488,tier_group = diamond_master
+20-24,inhibitors,0.6896,-0.4361,1.8153,0.3403,3488,tier_group = diamond_master
+20-24,2 dragons,1.2797,0.9131,1.6464,0.3403,3488,tier_group = diamond_master
+20-24,3 grubs,-0.1266,-0.4415,0.1883,0.3403,3488,tier_group = diamond_master
+20-24,2 dragons minus 3 grubs,1.4063,0.917,1.8957,0.3403,3488,tier_group = diamond_master
+20-24,soul (4 dragons in total),4.5216,2.3216,6.7216,0.3403,3488,tier_group = diamond_master
+25-29,dragons,0.6522,0.4175,0.8869,0.3222,2765,tier_group = diamond_master
+25-29,grubs,-0.1411,-0.5529,0.2707,0.3222,2765,tier_group = diamond_master
+25-29,towers,0.009,-0.1901,0.2082,0.3222,2765,tier_group = diamond_master
+25-29,heralds,-0.1662,-0.554,0.2216,0.3222,2765,tier_group = diamond_master
+25-29,soul,1.7516,0.5664,2.9369,0.3222,2765,tier_group = diamond_master
+25-29,baron,0.1949,-0.3038,0.6937,0.3222,2765,tier_group = diamond_master
+25-29,inhibitors,0.3843,-0.2717,1.0404,0.3222,2765,tier_group = diamond_master
+25-29,2 dragons,1.3044,0.835,1.7738,0.3222,2765,tier_group = diamond_master
+25-29,3 grubs,-0.1411,-0.5529,0.2707,0.3222,2765,tier_group = diamond_master
+25-29,2 dragons minus 3 grubs,1.4455,0.808,2.083,0.3222,2765,tier_group = diamond_master
+25-29,soul (4 dragons in total),3.7082,2.493,4.9234,0.3222,2765,tier_group = diamond_master
+30-34,dragons,0.4363,-0.007,0.8795,0.2646,1415,tier_group = diamond_master
+30-34,grubs,-0.4641,-1.1481,0.2198,0.2646,1415,tier_group = diamond_master
+30-34,towers,0.0283,-0.2871,0.3436,0.2646,1415,tier_group = diamond_master
+30-34,heralds,0.1615,-0.4731,0.7961,0.2646,1415,tier_group = diamond_master
+30-34,soul,2.2454,0.7508,3.74,0.2646,1415,tier_group = diamond_master
+30-34,baron,0.7411,-0.1239,1.6062,0.2646,1415,tier_group = diamond_master
+30-34,inhibitors,0.7186,-0.1111,1.5482,0.2646,1415,tier_group = diamond_master
+30-34,elder,1.341,-1.3267,4.0086,0.2646,1415,tier_group = diamond_master
+30-34,2 dragons,0.8725,-0.0141,1.7591,0.2646,1415,tier_group = diamond_master
+30-34,3 grubs,-0.4641,-1.1481,0.2198,0.2646,1415,tier_group = diamond_master
+30-34,2 dragons minus 3 grubs,1.3366,0.2146,2.4587,0.2646,1415,tier_group = diamond_master
+30-34,soul (4 dragons in total),3.5541,2.1853,4.9229,0.2646,1415,tier_group = diamond_master
+10-12,dragons,0.5286,0.3749,0.6823,0.5342,3953,tier_group = gm_challenger
+10-12,grubs,0.2312,0.0654,0.3969,0.5342,3953,tier_group = gm_challenger
+10-12,towers,-0.3256,-0.7551,0.104,0.5342,3953,tier_group = gm_challenger
+13-15,dragons,0.6654,0.5096,0.8213,0.4557,3951,tier_group = gm_challenger
+13-15,grubs,0.1619,-0.0411,0.3649,0.4557,3951,tier_group = gm_challenger
+13-15,towers,-0.2583,-0.4526,-0.0641,0.4557,3951,tier_group = gm_challenger
+13-15,2 dragons,1.3309,1.0193,1.6425,0.4557,3951,tier_group = gm_challenger
+13-15,3 grubs,0.1619,-0.0411,0.3649,0.4557,3951,tier_group = gm_challenger
+13-15,2 dragons minus 3 grubs,1.169,0.8176,1.5204,0.4557,3951,tier_group = gm_challenger
+16-19,dragons,0.8541,0.6572,1.051,0.3578,3579,tier_group = gm_challenger
+16-19,grubs,0.0087,-0.2725,0.2898,0.3578,3579,tier_group = gm_challenger
+16-19,towers,-0.0523,-0.237,0.1324,0.3578,3579,tier_group = gm_challenger
+16-19,heralds,0.7292,0.4269,1.0316,0.3578,3579,tier_group = gm_challenger
+16-19,2 dragons,1.7082,1.3144,2.102,0.3578,3579,tier_group = gm_challenger
+16-19,3 grubs,0.0087,-0.2725,0.2898,0.3578,3579,tier_group = gm_challenger
+16-19,2 dragons minus 3 grubs,1.6995,1.2275,2.1715,0.3578,3579,tier_group = gm_challenger
+20-24,dragons,0.7125,0.5162,0.9088,0.3391,3276,tier_group = gm_challenger
+20-24,grubs,-0.074,-0.4155,0.2674,0.3391,3276,tier_group = gm_challenger
+20-24,towers,-0.0719,-0.2565,0.1127,0.3391,3276,tier_group = gm_challenger
+20-24,heralds,0.5327,0.207,0.8584,0.3391,3276,tier_group = gm_challenger
+20-24,soul,3.1668,0.9651,5.3686,0.3391,3276,tier_group = gm_challenger
+20-24,baron,-0.1449,-0.7287,0.4389,0.3391,3276,tier_group = gm_challenger
+20-24,inhibitors,1.7852,0.3119,3.2584,0.3391,3276,tier_group = gm_challenger
+20-24,2 dragons,1.425,1.0324,1.8176,0.3391,3276,tier_group = gm_challenger
+20-24,3 grubs,-0.074,-0.4155,0.2674,0.3391,3276,tier_group = gm_challenger
+20-24,2 dragons minus 3 grubs,1.499,0.9692,2.0288,0.3391,3276,tier_group = gm_challenger
+20-24,soul (4 dragons in total),5.3043,3.0158,7.5928,0.3391,3276,tier_group = gm_challenger
+25-29,dragons,0.5935,0.3174,0.8696,0.2989,2340,tier_group = gm_challenger
+25-29,grubs,-0.3092,-0.7923,0.1739,0.2989,2340,tier_group = gm_challenger
+25-29,towers,0.0678,-0.1647,0.3002,0.2989,2340,tier_group = gm_challenger
+25-29,heralds,0.4501,-0.0037,0.9039,0.2989,2340,tier_group = gm_challenger
+25-29,soul,3.4933,1.9205,5.0662,0.2989,2340,tier_group = gm_challenger
+25-29,baron,0.1759,-0.4062,0.758,0.2989,2340,tier_group = gm_challenger
+25-29,inhibitors,0.2773,-0.5275,1.0822,0.2989,2340,tier_group = gm_challenger
+25-29,2 dragons,1.1871,0.6349,1.7393,0.2989,2340,tier_group = gm_challenger
+25-29,3 grubs,-0.3092,-0.7923,0.1739,0.2989,2340,tier_group = gm_challenger
+25-29,2 dragons minus 3 grubs,1.4963,0.7202,2.2723,0.2989,2340,tier_group = gm_challenger
+25-29,soul (4 dragons in total),5.2739,3.64,6.9079,0.2989,2340,tier_group = gm_challenger
+30-34,dragons,0.4909,-0.0093,0.991,0.267,1108,tier_group = gm_challenger
+30-34,grubs,-0.7168,-1.4697,0.036,0.267,1108,tier_group = gm_challenger
+30-34,towers,0.0105,-0.3289,0.3499,0.267,1108,tier_group = gm_challenger
+30-34,heralds,0.2085,-0.48,0.897,0.267,1108,tier_group = gm_challenger
+30-34,soul,2.0032,0.289,3.7174,0.267,1108,tier_group = gm_challenger
+30-34,baron,0.0688,-0.7902,0.9278,0.267,1108,tier_group = gm_challenger
+30-34,inhibitors,0.4672,-0.4225,1.357,0.267,1108,tier_group = gm_challenger
+30-34,elder,0.1414,-2.5067,2.7894,0.267,1108,tier_group = gm_challenger
+30-34,2 dragons,0.9817,-0.0185,1.9819,0.267,1108,tier_group = gm_challenger
+30-34,3 grubs,-0.7168,-1.4697,0.036,0.267,1108,tier_group = gm_challenger
+30-34,2 dragons minus 3 grubs,1.6986,0.3732,3.0239,0.267,1108,tier_group = gm_challenger
+30-34,soul (4 dragons in total),3.4758,1.8881,5.0634,0.267,1108,tier_group = gm_challenger
+10-12,dragons,0.5231,0.3529,0.6933,0.4903,3796,tier_group = iron_emerald
+10-12,grubs,0.2653,0.0859,0.4447,0.4903,3796,tier_group = iron_emerald
+10-12,towers,-0.3173,-0.759,0.1243,0.4903,3796,tier_group = iron_emerald
+13-15,dragons,0.5777,0.4071,0.7483,0.4135,3795,tier_group = iron_emerald
+13-15,grubs,0.2668,0.053,0.4807,0.4135,3795,tier_group = iron_emerald
+13-15,towers,-0.1635,-0.3957,0.0687,0.4135,3795,tier_group = iron_emerald
+13-15,2 dragons,1.1554,0.8142,1.4966,0.4135,3795,tier_group = iron_emerald
+13-15,3 grubs,0.2668,0.053,0.4807,0.4135,3795,tier_group = iron_emerald
+13-15,2 dragons minus 3 grubs,0.8886,0.5131,1.2641,0.4135,3795,tier_group = iron_emerald
+16-19,dragons,0.7486,0.5513,0.9459,0.3387,3633,tier_group = iron_emerald
+16-19,grubs,0.2038,-0.073,0.4805,0.3387,3633,tier_group = iron_emerald
+16-19,towers,0.0679,-0.1289,0.2647,0.3387,3633,tier_group = iron_emerald
+16-19,heralds,0.0639,-0.233,0.3609,0.3387,3633,tier_group = iron_emerald
+16-19,2 dragons,1.4972,1.1025,1.8919,0.3387,3633,tier_group = iron_emerald
+16-19,3 grubs,0.2038,-0.073,0.4805,0.3387,3633,tier_group = iron_emerald
+16-19,2 dragons minus 3 grubs,1.2935,0.8333,1.7537,0.3387,3633,tier_group = iron_emerald
+20-24,dragons,0.8662,0.6426,1.0898,0.2933,3437,tier_group = iron_emerald
+20-24,grubs,0.0407,-0.3108,0.3923,0.2933,3437,tier_group = iron_emerald
+20-24,towers,0.2504,0.0203,0.4805,0.2933,3437,tier_group = iron_emerald
+20-24,heralds,0.0395,-0.314,0.3929,0.2933,3437,tier_group = iron_emerald
+20-24,soul,1.2614,-1.5364,4.0592,0.2933,3437,tier_group = iron_emerald
+20-24,baron,-0.9454,-1.7945,-0.0964,0.2933,3437,tier_group = iron_emerald
+20-24,inhibitors,0.2518,-0.8679,1.3715,0.2933,3437,tier_group = iron_emerald
+20-24,2 dragons,1.7324,1.2852,2.1796,0.2933,3437,tier_group = iron_emerald
+20-24,3 grubs,0.0407,-0.3108,0.3923,0.2933,3437,tier_group = iron_emerald
+20-24,2 dragons minus 3 grubs,1.6917,1.1292,2.2542,0.2933,3437,tier_group = iron_emerald
+20-24,soul (4 dragons in total),3.86,0.9972,6.7229,0.2933,3437,tier_group = iron_emerald
+25-29,dragons,1.0018,0.7215,1.2822,0.271,2894,tier_group = iron_emerald
+25-29,grubs,0.024,-0.416,0.4639,0.271,2894,tier_group = iron_emerald
+25-29,towers,0.2283,-0.025,0.4816,0.271,2894,tier_group = iron_emerald
+25-29,heralds,-0.1955,-0.6337,0.2428,0.271,2894,tier_group = iron_emerald
+25-29,soul,0.9558,-0.511,2.4226,0.271,2894,tier_group = iron_emerald
+25-29,baron,-0.1492,-0.7621,0.4636,0.271,2894,tier_group = iron_emerald
+25-29,inhibitors,0.8429,0.1222,1.5636,0.271,2894,tier_group = iron_emerald
+25-29,2 dragons,2.0036,1.4429,2.5643,0.271,2894,tier_group = iron_emerald
+25-29,3 grubs,0.024,-0.416,0.4639,0.271,2894,tier_group = iron_emerald
+25-29,2 dragons minus 3 grubs,1.9797,1.2711,2.6883,0.271,2894,tier_group = iron_emerald
+25-29,soul (4 dragons in total),3.9612,2.489,5.4334,0.271,2894,tier_group = iron_emerald
+30-34,dragons,0.8956,0.4679,1.3233,0.247,1887,tier_group = iron_emerald
+30-34,grubs,0.1686,-0.4349,0.7721,0.247,1887,tier_group = iron_emerald
+30-34,towers,0.2093,-0.0926,0.5112,0.247,1887,tier_group = iron_emerald
+30-34,heralds,-0.5414,-1.1435,0.0607,0.247,1887,tier_group = iron_emerald
+30-34,soul,2.432,1.0527,3.8112,0.247,1887,tier_group = iron_emerald
+30-34,baron,0.2159,-0.5723,1.0041,0.247,1887,tier_group = iron_emerald
+30-34,inhibitors,0.8414,0.1801,1.5027,0.247,1887,tier_group = iron_emerald
+30-34,elder,0.376,-2.9962,3.7482,0.247,1887,tier_group = iron_emerald
+30-34,2 dragons,1.7911,0.9357,2.6465,0.247,1887,tier_group = iron_emerald
+30-34,3 grubs,0.1686,-0.4349,0.7721,0.247,1887,tier_group = iron_emerald
+30-34,2 dragons minus 3 grubs,1.6226,0.5819,2.6632,0.247,1887,tier_group = iron_emerald
+30-34,soul (4 dragons in total),5.1187,3.6615,6.5758,0.247,1887,tier_group = iron_emerald
