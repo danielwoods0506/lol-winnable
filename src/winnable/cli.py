@@ -10,6 +10,7 @@ from winnable.data import load
 from winnable.evaluate import champion_values, evaluate_layers, transfer
 from winnable.exchange import exchange_table, robustness_table
 from winnable.features import champion_matrix, game_states
+from winnable.surrender import hazard_calibration, winnability_table
 
 
 def run(data_dir: Path, out: Path, servers: list[str], charts: bool = True) -> None:
@@ -25,6 +26,8 @@ def run(data_dir: Path, out: Path, servers: list[str], charts: bool = True) -> N
     results = {"exchange": exchange_table(states), "robustness": robustness_table(states)}
     results["layers"], results["calibration"] = evaluate_layers(states, champions)
     results["champions"], results["draft_gap"] = champion_values(states, champions)
+    results["winnability"] = winnability_table(states)
+    results["surrender_hazard"] = hazard_calibration(states)
     if len(servers) > 1:
         results["transfer"] = transfer(states, champions)
     for name, table in results.items():

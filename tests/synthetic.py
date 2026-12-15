@@ -33,6 +33,6 @@ def simulated_states(n: int, dragon_gold_k: float, seed: int = 0) -> pd.DataFram
     one = pd.DataFrame({"match_id": [f"m{i}" for i in range(n)], "gold": gold,
                         "xp": 0.8 * gold + rng.normal(0, 1, n), "dragons": dragons,
                         "grubs": rng.choice([-1.0, 1.0], n), "towers": rng.integers(-1, 2, n),
-                        "blue_win": win.astype(int), "server": "na",
+                        "blue_win": win.astype(int), "server": "na", "ended_in_surrender": False,
                         "tier_group": "iron_emerald"})
     return pd.concat([one.assign(minute=13), one.assign(minute=14)], ignore_index=True)
