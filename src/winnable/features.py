@@ -58,7 +58,8 @@ def game_states(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     out["gold_3min_ago"] = out.gold.groupby(out.match_id).shift(3)
 
     m = tables["fact_match"]
-    out = out.merge(m[["match_id", "server", "tier_group", "winning_team_id"]], on="match_id")
+    out = out.merge(m[["match_id", "server", "tier_group", "winning_team_id",
+                       "ended_in_surrender"]], on="match_id")
     out["blue_win"] = (out.winning_team_id == 100).astype(int)
     return out.drop(columns="winning_team_id")
 

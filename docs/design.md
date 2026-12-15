@@ -31,9 +31,21 @@ in gold, but it plays like 1k". Each item on that sheet must come from data.
 | Train on one server, test on the other | A player appears in several matches of one server, which plain cross-validation can exploit |
 | Remakes and surrenders before 15:00 dropped | Someone left; not a normal game |
 
+## Surrender correction
+
+A surrendered game is recorded as a loss at every minute before it. `surrender.py` treats it as
+censored instead: a logistic model gives each team's chance of surrendering before the next
+minute (gold, XP, trend, objectives, kills, time, server, tier), and games played to the end are
+weighted by 1 / P(no surrender until the end). Weights are capped at their 99th percentile. A
+simulation with known outcomes is in `tests/test_surrender.py`, and the model's predicted and
+actual surrender rates agree in every decile (`results/surrender_hazard.csv`, in-sample).
+
+Result: the correction is between -1 and +3 percentage points (0.5 on average), so the main models keep the simpler
+"surrender = loss" label for now.
+
 ## Known problems
 
-1. **Surrender bias.** A surrendered game is recorded as a loss at every minute before it.
+1. **Surrender label.** See above; the exchange table and draft values are not corrected.
 2. **Survivors.** Late windows only contain games that were still going.
 3. **Live inputs.** Riot's live API doesn't list the enemy's gold. The live version needs item
    value instead of total gold, and the model must be trained on that same quantity.

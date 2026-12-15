@@ -33,6 +33,22 @@ trained on NA and tested on KR, or the reverse ([transfer](results/transfer.csv)
 servers share no players, so the champion effect is not just a few strong one-tricks. At 10 and
 30 minutes the champion gain is smaller, and from NA to KR it is not statistically clear.
 
+## Is a deficit still winnable?
+
+About a third of these games end in a surrender, which is recorded as a loss even though nobody
+knows how the game would have ended. Correcting for that changes less than expected:
+
+| Behind at 15 min | Surrenders as losses | Surrendered games dropped | **If played on** (95% interval) |
+|---|---|---|---|
+| 2–3k | 25% | 29% | **26%** (24–28%) |
+| 3–4k | 19% | 24% | **20%** (18–23%) |
+| 5–6k | 9% | 14% | **12%** (9–14%) |
+| 8k+ | 2% | 4% | **4%** (2–8%) |
+
+Simply dropping surrendered games is the bigger mistake, because it keeps the more hopeful ones. The
+estimate treats a surrender as a game that stopped being observed and lets similar games that
+were played out stand in for it ([method](docs/design.md), [all deficits](results/winnability.csv)).
+
 ## How it works
 
 ```mermaid
@@ -63,7 +79,9 @@ pytest
 - **Baron and Elder are unresolved.** Baron shows almost no value beyond its gold and XP, which
   probably says more about minute-level data and who gets to take it than about Baron. Elder has
   too few games.
-- **Surrenders count as losses**, so a game that was given up looks less winnable than it was.
+- **Surrenders count as losses in the exchange table and draft values.** The section above
+  suggests the effect is small. Its correction assumes the game state captures why teams give up;
+  if teams that play on are more hopeful in ways the data can't show, the true rate is lower.
 - **Draft value is a sum of single champions**, with no synergies or counters, and it is shrunk
   toward zero, so real draft gaps may be somewhat larger.
 - Two patches only (26.23–26.24).
@@ -71,7 +89,7 @@ pytest
 ## Roadmap
 
 1. ~~Gold exchange table~~ and first champion values
-2. Surrender bias, Baron from event-level data, more games for champion power curves
+2. ~~Surrender bias~~, Baron from event-level data, more games for champion power curves
 3. Post-game view: winnability minute by minute, with turning points
 4. Live view during a game, from Riot's Live Client Data API
 
