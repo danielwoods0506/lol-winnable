@@ -1,20 +1,23 @@
 """winnable-report: one finished game as an interactive page.
 
-    winnable-report NA1_123 KR_456 --data-dir ../lol-match-pipeline/data
-    winnable-report NA1_123 --fetch        # any ranked game, straight from the Riot API
+    winnable-report --riot-id "Name#NA1"   # your latest ranked games, from the Riot API
+    winnable-report NA1_123 --fetch        # any ranked game by its ID, from the Riot API
+    winnable-report NA1_123 KR_456 --data-dir ../lol-match-pipeline/data   # collected games
 
-Fetching reuses the client and parsers of lol-match-pipeline (pip install -e ".[fetch]").
+With --riot-id and match IDs, those games are shown from that player's side.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
+import webbrowser
 from pathlib import Path
 
 import pandas as pd
 
-from winnable.data import REQUIRED, load
+from winnable.data import load
 from winnable.features import champion_matrix, game_states
 from winnable.model import WinModel
 
@@ -66,7 +69,8 @@ def turning_points(ledger: pd.DataFrame, count: int = 3, smallest: float = 0.05)
                   key=lambda m: m["from"])
 
 
-def game_data(match_id: str, tables: dict[str, pd.DataFrame], model: WinModel) -> dict:
+def game_data(match_id: str, tables: dict[str, pd.DataFrame], model: WinModel,
+              you: dict | None = None) -> dict:
     one = {name: t[t.match_id == match_id] for name, t in tables.items()}
     if one["fact_match"].empty:
         raise LookupError(f"{match_id} is not in the data (or is a remake / was left early)")
@@ -89,7 +93,7 @@ def game_data(match_id: str, tables: dict[str, pd.DataFrame], model: WinModel) -
     items = [c for c in ledger if c not in ("minute", "lead_k", "blue_win")]
     return {"id": match_id, "server": match.server, "tier_group": match.tier_group,
             "winner": int(match.winning_team_id), "seconds": int(match.game_duration_s),
-            "surrender": bool(match.ended_in_surrender),
+            "surrender": bool(match.ended_in_surrender), "you": you,
             "minutes": ledger.minute.astype(int).tolist(),
             "blue_win": ledger.blue_win.round(4).tolist(),
             "lead_k": ledger.lead_k.round(3).tolist(),
@@ -104,59 +108,64 @@ def render(games: list[dict], lang: str = "en") -> str:
     return TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data.replace("<", "\\u003c"))
 
 
-def tables_from_raw(match: dict, timeline: dict, server: str) -> dict[str, pd.DataFrame]:
-    """The tables this project reads, for one raw match, using lol-match-pipeline's parsers."""
-    from lolpipe.transform.parse import parse_match, parse_timeline
-
-    row, participants = parse_match(match, tier_group="unknown")
-    team_of = {p["participant_id"]: p["team_id"] for p in participants}
-    raw = {"fact_match": pd.DataFrame([row]), "fact_participant": pd.DataFrame(participants),
-           "fact_team_minute": pd.DataFrame(parse_timeline(timeline, team_of))}
-    tables = {name: t[list(REQUIRED[name])].assign(server=server) for name, t in raw.items()}
-    tables["fact_team_minute"]["minute"] = tables["fact_team_minute"].minute.astype(float)
-    return tables
-
-
-def fetch_tables(match_ids: list[str]) -> dict[str, pd.DataFrame]:
-    from lolpipe.config import SERVERS, load_settings
-    from lolpipe.ingest.riot_client import RiotClient
-
-    parts = []
-    for match_id in match_ids:
-        prefix = match_id.split("_")[0].lower()
-        server = next((s for s, (platform, _) in SERVERS.items() if platform == prefix), None)
-        if server is None:
-            raise LookupError(f"unknown server in {match_id}; known: {', '.join(SERVERS)}")
-        settings = load_settings(server=server)
-        client = RiotClient(settings.riot_api_key, settings.platform, settings.region)
-        match = client.match(match_id)
-        if match["info"].get("queueId") != 420:
-            raise ValueError(f"{match_id} is not Ranked Solo/Duo, the only queue the model knows")
-        parts.append(tables_from_raw(match, client.timeline(match_id), server))
-    return {name: pd.concat([p[name] for p in parts], ignore_index=True) for name in REQUIRED}
-
-
 def default_model() -> Path:
     return Path(__file__).resolve().parents[2] / "results" / "model.json"
 
 
-def main() -> None:
+def fetched_reports(args: argparse.Namespace, model: WinModel) -> list[dict]:
+    from winnable.fetch import fetch_games
+
+    found, skipped = fetch_games(args.match_ids, args.riot_id, args.server, args.count)
+    games = []
+    for match_id, tables, you in found:
+        try:
+            games.append(game_data(match_id, tables, model, you))
+        except ValueError as why:
+            skipped.append(str(why))
+    for line in skipped:
+        print(f"Skipped {line}")
+    return games
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("match_ids", nargs="+")
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--data-dir", type=Path, help="the data/ folder of lol-match-pipeline")
-    source.add_argument("--fetch", action="store_true", help="download from the Riot API")
-    parser.add_argument("--servers", nargs="+", default=["na", "kr"])
+    parser.add_argument("match_ids", nargs="*")
+    parser.add_argument("--riot-id", help='"Name#TAG": report on this player\'s latest games')
+    parser.add_argument("--count", type=int, default=5, help="how many with --riot-id (default 5)")
+    parser.add_argument("--server", choices=("na", "kr", "euw"), default="na",
+                        help="where the --riot-id account plays (default na)")
+    parser.add_argument("--fetch", action="store_true", help="download from the Riot API")
+    parser.add_argument("--data-dir", type=Path, help="the data/ folder of lol-match-pipeline")
+    parser.add_argument("--servers", nargs="+", default=["na", "kr"], help="to read in --data-dir")
     parser.add_argument("--model", type=Path, default=default_model())
     parser.add_argument("--lang", choices=("en", "ko"), default="en")
     parser.add_argument("--out", type=Path, default=Path("report.html"))
-    args = parser.parse_args()
-    tables = fetch_tables(args.match_ids) if args.fetch else load(args.data_dir, args.servers)
+    parser.add_argument("--open", action="store_true", help="open the page in the browser")
+    args = parser.parse_args(argv)
+    online = args.fetch or args.riot_id
+    if bool(online) == bool(args.data_dir):
+        parser.error("choose --riot-id or --fetch (Riot API), or --data-dir (collected games)")
+    if not args.match_ids and not args.riot_id:
+        parser.error("give match IDs, or --riot-id")
+
     model = WinModel.read(args.model)
-    games = [game_data(m, tables, model) for m in args.match_ids]
+    if online:
+        try:
+            games = fetched_reports(args, model)
+        except ModuleNotFoundError as e:
+            sys.exit(f'{e.name} is missing. Run: pip install -e ".[fetch]"')
+        except (RuntimeError, LookupError, ValueError) as e:  # bad key, unknown player or ID
+            sys.exit(f"{type(e).__name__}: {e}")
+    else:
+        tables = load(args.data_dir, args.servers)
+        games = [game_data(m, tables, model) for m in args.match_ids]
+    if not games:
+        sys.exit("No game to report on.")
     args.out.write_text(render(games, args.lang), encoding="utf-8")
     print(f"Wrote {args.out} ({len(games)} game{'s' if len(games) > 1 else ''})")
+    if args.open:
+        webbrowser.open(args.out.resolve().as_uri())
 
 
 if __name__ == "__main__":

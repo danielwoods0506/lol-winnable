@@ -7,7 +7,7 @@ from synthetic import matches, simulated_states, team_minutes
 
 from winnable.logit import sigmoid
 from winnable.model import ANCHORS, TERMS, WinModel, fit_model
-from winnable.report import events, game_data, render, tables_from_raw, turning_points
+from winnable.report import events, game_data, render, turning_points
 
 CHAMPIONS = ["Ahri", "Zed"]
 
@@ -96,19 +96,3 @@ def test_page_data_cannot_close_the_script_element(model, tables):
 def test_unknown_match_is_reported(model, tables):
     with pytest.raises(LookupError, match="not in the data"):
         game_data("nope", tables, model)
-
-
-def test_raw_match_goes_through_the_pipeline_parsers(model):
-    pytest.importorskip("lolpipe")
-    players = [{"participantId": i, "teamId": 100 if i < 6 else 200, "win": i < 6,
-                "championName": CHAMPIONS[i > 5]} for i in range(1, 11)]
-    match = {"metadata": {"matchId": "NA1_1"},
-             "info": {"participants": players, "gameDuration": 1500, "queueId": 420,
-                      "gameVersion": "16.24.1", "teams": [{"teamId": 100, "win": True},
-                                                          {"teamId": 200, "win": False}]}}
-    frames = [{"timestamp": m * 60000, "events": [], "participantFrames": {
-        str(i): {"totalGold": 400 * m, "xp": 300 * m} for i in range(1, 11)}} for m in range(26)]
-    tables = tables_from_raw(match, {"metadata": {"matchId": "NA1_1"},
-                                     "info": {"frames": frames}}, "na")
-    g = game_data("NA1_1", tables, model)
-    assert g["minutes"] == list(range(5, 25)) and g["winner"] == 100
