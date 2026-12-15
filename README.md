@@ -88,13 +88,16 @@ this repo only reads its output. Definitions and reasoning: [docs/design.md](doc
 
 ```bash
 pip install -e ".[fetch]"
-winnable-report KR_8494661895 --data-dir ../lol-match-pipeline/data   # a collected game
+winnable-report --riot-id "Name#NA1" --open                           # your last 5 ranked games
 winnable-report NA1_1234567890 --fetch                                # any Ranked Solo/Duo game
+winnable-report KR_8494661895 --data-dir ../lol-match-pipeline/data   # a collected game
 ```
 
 This writes one self-contained `report.html`: win chance at every minute, the gold ledger behind
-it, turning points and the value of each champion. Add `--lang ko` for Korean. `--fetch` needs
-`RIOT_API_KEY` in `.env`, and reuses the client and parsers of lol-match-pipeline.
+it, turning points and the value of each champion. Add `--lang ko` for Korean, and
+`--server kr` or `euw` for accounts outside NA. The first two need `RIOT_API_KEY` in a `.env` file
+in this folder or in a `lol-match-pipeline` folder next to it; they reuse that project's client
+and parsers.
 
 The ledger holds gold, XP, dragons, soul, inhibitors, Baron, draft and map side. Grubs, Herald,
 towers and Elder were tested and left out because they did not improve predictions on unseen

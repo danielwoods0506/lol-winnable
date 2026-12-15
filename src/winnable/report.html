@@ -52,7 +52,7 @@ footer{margin-top:48px;background:var(--panel);padding:24px 0 36px;font-size:14p
 <script type="application/json" id="data">__DATA__</script>
 <script>{
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
-const T={en:{blue:'Blue',red:'Red',won:(t,l)=>`${t} won in ${l}`,ff:'by surrender',as:t=>`As ${t}`,min:m=>`${m} min`,
+const T={en:{blue:'Blue',red:'Red',won:(t,l)=>`${t} won in ${l}`,ff:'by surrender',win:'Win',loss:'Loss',as:t=>`As ${t}`,min:m=>`${m} min`,
  ahead:(t,k)=>`Plays like ${t} is ${k} ahead`,even:'Plays like an even game',board:(t,k)=>t?`Scoreboard: ${t} ${k} ahead in gold`:'Scoreboard: gold is even',
  hchart:'What the game was really worth',pchart:t=>`Above the line, ${t} is ahead. Drag through the minutes or tap the chart.`,eff:'Effective lead',gold:'Gold lead',
  hturn:'Turning points',up:(t,a,b)=>`${t}'s chance went from ${a}% to ${b}%`,none:'No single minute moved the odds by 5 points or more.',
@@ -64,7 +64,7 @@ const T={en:{blue:'Blue',red:'Red',won:(t,l)=>`${t} won in ${l}`,ff:'by surrende
  ev:{kill:n=>`${n} kill${n>1?'s':''}`,tower:n=>`${n} tower${n>1?'s':''}`,inhibitor:n=>n>1?`${n} inhibitors`:'inhibitor',grub:n=>`${n} grub${n>1?'s':''}`,herald:()=>'Herald',baron:()=>'Baron',dragon:()=>'dragon',soul:()=>'dragon soul',elder:()=>'Elder'},
  mark:{dragon:'Drag',soul:'Soul',elder:'Elder',baron:'Baron',herald:'Herald',grub:'Grubs',inhibitor:'Inhib'},
  tier:{iron_emerald:'Iron–Emerald',diamond_master:'Diamond–Master',gm_challenger:'Grandmaster–Challenger',unknown:''}},
-ko:{blue:'블루',red:'레드',won:(t,l)=>`${l}, ${t} 승리`,ff:'서렌',as:t=>`${t} 기준`,min:m=>`${m}분`,
+ko:{blue:'블루',red:'레드',won:(t,l)=>`${l}, ${t} 승리`,ff:'서렌',win:'승리',loss:'패배',as:t=>`${t} 기준`,min:m=>`${m}분`,
  ahead:(t,k)=>`실제로는 ${t}가 ${k} 앞선 게임`,even:'실제로는 팽팽한 게임',board:(t,k)=>t?`점수판 골드: ${t}가 ${k} 앞섬`:'점수판 골드: 동점',
  hchart:'이 게임의 진짜 격차',pchart:t=>`선 위쪽이면 ${t}가 앞선 상태예요. 슬라이더를 움직이거나 차트를 눌러보세요.`,eff:'환산 격차',gold:'골드 차이',
  hturn:'전환점',up:(t,a,b)=>`${t} 승률 ${a}% → ${b}%`,none:'1분 사이에 승률이 5%p 이상 움직인 순간이 없었어요.',
@@ -124,14 +124,14 @@ function turns(){const t=$('turns');if(!g.turning_points.length)return t.replace
   const u=el('button');u.append(el('span',q.to-q.from>1?`${q.from}–${T.min(q.to)}`:T.min(q.to),'num'),el('b',T.up(team(side),pr(a),pr(b))));
   for(const s of [100,200])if(c[s])u.append(el('div',`${s===100?T.blue:T.red}: ${['soul','elder','baron','dragon','inhibitor','tower','herald','grub','kill'].filter(n=>c[s][n]).map(n=>T.ev[n](c[s][n])).join(', ')}`,'dim'));
   u.onclick=()=>{set(b);$('field').scrollIntoView({block:'start'})};return u}))}
-function show(){const W=g.winner===100?1:-1;$('title').textContent=T.won(team(W),time(g.seconds));$('meta').textContent=[g.surrender&&T.ff,g.server.toUpperCase(),T.tier[g.tier_group],g.id].filter(Boolean).join(' · ');
+function show(){const W=g.winner===100?1:-1;$('title').textContent=T.won(team(W),time(g.seconds));$('meta').textContent=[g.you&&`${g.you.champion} · ${g.you.team===g.winner?T.win:T.loss}`,g.surrender&&T.ff,g.server.toUpperCase(),T.tier[g.tier_group],g.id].filter(Boolean).join(' · ');
  for(const b of $('side').children)b.setAttribute('aria-pressed',+b.dataset.s===side);$('minute').max=g.minutes.length-1;
  $('pchart').textContent=T.pchart(team(side));$('pledger').textContent=T.pledger(team(side));turns();draw();set(i)}
 for(const n of ['hchart','hturn','hdraft','n1','n2'])$(n).textContent=T[n];
 $('nb').textContent=T.blue;$('nr').textContent=T.red;$('s100').textContent=T.as(T.blue);$('s200').textContent=T.as(T.red);$('minute').setAttribute('aria-label',T.hchart);$('game').setAttribute('aria-label',T.hchart);
-D.games.forEach((q,j)=>{const o=el('option',`${T.won(q.winner===100?T.blue:T.red,time(q.seconds))} (${q.server.toUpperCase()})`);o.value=j;$('game').append(o)});$('game').hidden=D.games.length<2;
+D.games.forEach((q,j)=>{const o=el('option',`${q.you?`${q.you.champion} · ${q.you.team===q.winner?T.win:T.loss} · ${time(q.seconds)}`:T.won(q.winner===100?T.blue:T.red,time(q.seconds))+` (${q.server.toUpperCase()})`}`);o.value=j;$('game').append(o)});$('game').hidden=D.games.length<2;
 const pick=j=>{g=D.games[j];side=g.winner===100?1:-1;// open where the scoreboard names the wrong leader, or else at the winner's low point
- const gap=g.lead_k.map((v,n)=>v*g.items.gold[n]<0?Math.abs(v-g.items.gold[n]):0),top=Math.max(...gap),p=g.blue_win.map(v=>side>0?v:1-v);i=top>1?gap.indexOf(top):p.indexOf(Math.min(...p));show()};
+ const gap=g.lead_k.map((v,n)=>v*g.items.gold[n]<0?Math.abs(v-g.items.gold[n]):0),top=Math.max(...gap),p=g.blue_win.map(v=>side>0?v:1-v);i=top>1?gap.indexOf(top):p.indexOf(Math.min(...p));if(g.you)side=g.you.team===100?1:-1;show()};
 $('game').onchange=e=>pick(+e.target.value);$('side').onclick=e=>{const s=e.target.dataset.s;if(s){side=+s;show()}};$('minute').oninput=e=>set(+e.target.value);
 let down=false;const at=e=>set(Math.round((e.clientX-$('chart').getBoundingClientRect().left-x0)/xw*(g.minutes.length-1)));
 $('chart').onpointerdown=e=>{down=true;at(e)};$('chart').onpointermove=e=>{if(down||e.pointerType==='mouse')at(e)};addEventListener('pointerup',()=>down=false);addEventListener('pointercancel',()=>down=false);
