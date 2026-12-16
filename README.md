@@ -2,7 +2,7 @@
 
 **How winnable is this League of Legends game?** This project puts everything on the map on one
 scale, gold: what two dragons, a dragon soul or a late-game draft are worth, measured from
-11,649 ranked games rather than guessed.
+23,218 ranked games rather than guessed.
 
 ![Game report: Red is behind on the scoreboard but ahead once dragons and draft are counted](docs/report.png)
 
@@ -14,10 +14,10 @@ scale, gold: what two dragons, a dragon soul or a late-game draft are worth, mea
 
 | Question | Answer (95% interval) |
 |---|---|
-| Two dragons or three void grubs, at 13–15 min? | **Two dragons.** They are worth 1.2k gold (1.0–1.4k); three grubs 0.2k (0.1–0.3k) |
+| Two dragons or three void grubs, at 13–15 min? | **Two dragons.** They are worth 1.2k gold (1.0–1.3k); three grubs 0.2k (0.1–0.3k) |
 | What is one elemental dragon worth? | 0.5–0.75k, depending on the minute |
-| What is a dragon soul worth at 25–29 min? | **4.2k** (3.4–5.0k) for all four dragons, about 2k of it from the 4th |
-| Can a better late-game draft make up for that? | **Rarely on its own.** At 25 min the draft gap is above 2k in 14% of games and above 4k in 0.2% |
+| What is a dragon soul worth at 25–29 min? | **4.4k** (3.8–5.0k) for all four dragons, about 2k of it from the 4th |
+| Can a better late-game draft make up for that? | **Rarely on its own.** At 25 min the draft gap is above 2k in 16% of games and above 4k in 0.4% |
 
 All values above are *on top of* the gold and usual XP an objective has already paid out. A tower,
 for example, shows almost no extra value because its worth is already in the gold lead.
@@ -28,12 +28,12 @@ Everything included: the payout, the buff and what follows from it.
 
 | Objective | Worth in gold (95% interval) | Paid out at once |
 |---|---|---|
-| Three void grubs, 6–12 min | 0.3k (0.2–0.4k) | |
-| Dragon, 10–14 min | 0.7k (0.6–0.8k) | |
-| Dragon, 20–24 min (not the soul) | 1.7k (1.4–2.0k) | |
-| **Baron**, 25–29 min | **2.9k** (2.4–3.3k) | 0.7k gold, 3.3k XP |
-| **Dragon soul**, 25–29 min | **3.4k** (2.6–4.2k) | |
-| **Elder**, 28–44 min | **4.2k** (3.0–5.4k) | 0.8k gold, 3.5k XP |
+| Three void grubs, 6–12 min | 0.3k (0.2–0.3k) | |
+| Dragon, 10–14 min | 0.7k (0.7–0.8k) | |
+| Dragon, 20–24 min (not the soul) | 1.7k (1.5–1.9k) | |
+| **Baron**, 25–29 min | **3.0k** (2.6–3.3k) | 0.7k gold, 3.3k XP |
+| **Dragon soul**, 25–29 min | **3.7k** (3.1–4.3k) | |
+| **Elder**, 28–44 min | **4.6k** (3.7–5.6k) | 0.8k gold, 3.5k XP |
 
 These are upper estimates: the fight that made the objective possible often falls in the same
 minute. All windows: [taking.csv](results/taking.csv).
@@ -42,16 +42,19 @@ minute. All windows: [taking.csv](results/taking.csv).
 
 | Model | Log loss | AUC |
 |---|---|---|
-| Gold lead only | 0.457 | 0.865 |
-| + XP | 0.453 | 0.868 |
-| + objectives | 0.441 | 0.875 |
-| + champions | **0.429** | **0.882** |
+| Gold lead only | 0.455 | 0.866 |
+| + XP | 0.451 | 0.868 |
+| + objectives | 0.440 | 0.876 |
+| + champions | **0.424** | **0.885** |
 
-The probabilities are honest too: games given a 35% chance were won 35% of the time
-([calibration](results/calibration.csv)). Objectives and champions also help when the model is
+**The hardest test: 11,569 games collected after the model was built.** The version trained on the
+first 11,649 games was scored on them before they were used for anything. Its chances were off by
+less than 1 percentage point on average at every stage of the game, the draft part still helped,
+and the power curves held up as well as in cross-validation ([details](docs/design.md)).
+
+Objectives and champions also help when the model is
 trained on NA and tested on KR, or the reverse ([transfer](results/transfer.csv)). The two
-servers share no players, so the champion effect is not just a few strong one-tricks. At 10 and
-30 minutes the champion gain is smaller, and from NA to KR it is not statistically clear.
+servers share no players, so the champion effect is not just a few strong one-tricks.
 
 ## Is a deficit still winnable?
 
@@ -60,10 +63,10 @@ knows how the game would have ended. Correcting for that changes less than expec
 
 | Behind at 15 min | Surrenders as losses | Surrendered games dropped | **If played on** (95% interval) |
 |---|---|---|---|
-| 2–3k | 25% | 29% | **26%** (24–28%) |
-| 3–4k | 19% | 24% | **20%** (18–23%) |
-| 5–6k | 9% | 14% | **12%** (9–14%) |
-| 8k+ | 2% | 4% | **4%** (2–8%) |
+| 2–3k | 25% | 28% | **25%** (24–27%) |
+| 3–4k | 19% | 23% | **20%** (18–21%) |
+| 5–6k | 9% | 13% | **10%** (8–12%) |
+| 8k+ | 1% | 4% | **4%** (2–6%) |
 
 Simply dropping surrendered games is the bigger mistake, because it keeps the more hopeful ones. The
 estimate treats a surrender as a game that stopped being observed and lets similar games that
@@ -119,28 +122,30 @@ on unseen games ([tests](results/draft_tests.csv)):
 
 | What it shows | Does it hold up? |
 |---|---|
-| Win chance before the game | **Barely.** AUC 0.53, and 82% of real drafts land between 45% and 55% |
+| Win chance before the game | **Barely.** AUC 0.54, and 80% of real drafts land between 45% and 55% |
 | Win chance if the game is even at 15–30 min | **Yes.** The right size on unseen games ([calibration](results/draft_calibration.csv)) |
 | Power curves: when each champion is strong | **Yes.** Curves from one server predict the other ([tests](results/power_tests.csv)) |
 | AD/AP split, damage, durability, crowd control, healing | **Not proven.** Shown for information, not scored |
 
 A power curve measures how much more a champion's team gains in the next 4 minutes than other
-teams in the same position. It finds Kassadin strong from 9 min, Kayle and Bel'Veth from 15, and
+teams in the same position. It finds Kassadin strong from 10 min, Kayle and Bel'Veth from 15, and
 Lee Sin and Lucian fading after the early game ([all curves](results/power_curves.csv)).
 
-Teams with under 25% AP did win less (45.8%, 95% interval 42.5–49.1%, against 51.5% for an even
+Teams with under 25% AP did win less (46.5%, 95% interval 44.1–48.9%, against 51.1% for an even
 split), but adding it to the champions themselves did not improve predictions.
 
 **What would improve champion values?** Lanes helped a little and are now in the model. Lane
-matchups did not: there are 10,976 different ones in this data and half were seen at most twice.
-More games would help most: the gain from champions is still climbing, 11.0 at half the data
-against 14.0 at all of it (log loss x 1000, at 20 min).
+matchups did not, even after doubling the data: there are 14,547 different ones and half were
+seen at most twice. Doubling the games did sharpen the curves: NA and KR, fitted apart, now agree
+better on how each champion changes from early to late (correlation 0.66, up from 0.55). More games
+would still help, but less each time: the gain from champions is 9.5 with a quarter of the data,
+13.4 with half and 16.4 with all of it (log loss x 1000, at 20 min).
 
 ## Run the analysis
 
 ```bash
 pip install -e ".[dev,charts]"
-winnable-analyze --data-dir ../lol-match-pipeline/data   # about 4 minutes
+winnable-analyze --data-dir ../lol-match-pipeline/data   # about 5 minutes
 pytest
 ```
 
@@ -148,22 +153,21 @@ pytest
 
 - **Association, not proof of cause.** The model holds gold, XP and other objectives equal, but
   teams that take dragons may also be better in ways it can't see.
-- **Elder is rare** (626 in this data), so its value is a wide range.
+- **Elder is rare** (about 1,200 in this data), so its value is a wide range.
 - **Surrenders count as losses in the exchange table and draft values.** The section above
   suggests the effect is small. Its correction assumes the game state captures why teams give up;
   if teams that play on are more hopeful in ways the data can't show, the true rate is lower.
 - **Draft value is a sum of single champions**, with no synergies or counters, and it is shrunk
-  toward zero. Before about 13 minutes it is overstated (it should be about 20% smaller).
+  toward zero. Before about 13 minutes it is overstated (it should be about 15% smaller).
 - **Power curves measure the whole team's gains**, so a duelist who wins lane but not the game can
   look weak. They are rough for rarely picked champions.
 - Two patches only (26.23–26.24).
-
 ## Roadmap
 
 1. ~~Gold exchange table~~ and first champion values
 2. ~~Surrender bias, Baron and Elder~~
 3. ~~Post-game report~~
-4. ~~Draft lab with power curves~~; more games, for sharper curves and lane matchups
+4. ~~Draft lab with power curves~~
 5. Live view during a game, from Riot's Live Client Data API
 
 ---
