@@ -93,7 +93,7 @@ def write_tables(root, match):
 
 
 def test_load_drops_remakes_and_games_left_early(tmp_path):
-    na = matches(["a", "b", "c"])
+    na = matches(["a", "b", "c", "stopped"], [100, 100, 100, float("nan")])
     na.loc[0, "is_remake"], na.loc[1, "surrender_before_15"] = True, True
     write_tables(tmp_path / "processed", na)
     write_tables(tmp_path / "kr" / "processed", matches(["d"]))
