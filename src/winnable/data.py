@@ -35,7 +35,8 @@ def read_table(processed: Path, name: str) -> pd.DataFrame:
 
 
 def load(data_dir: Path, servers: list[str]) -> dict[str, pd.DataFrame]:
-    """All tables for the given servers, without remakes and games a team left before 15:00."""
+    """All tables for the given servers, without remakes, games a team left before 15:00, and games
+    stopped without a winner (by anti-cheat)."""
     parts: dict[str, list[pd.DataFrame]] = {name: [] for name in REQUIRED}
     for server in servers:
         for name in REQUIRED:
@@ -43,7 +44,8 @@ def load(data_dir: Path, servers: list[str]) -> dict[str, pd.DataFrame]:
                 read_table(server_dir(data_dir, server), name).assign(server=server))
     tables = {name: pd.concat(dfs, ignore_index=True) for name, dfs in parts.items()}
     match = tables["fact_match"]
-    match = match[~match.is_remake & ~match.surrender_before_15].reset_index(drop=True)
+    match = match[~match.is_remake & ~match.surrender_before_15
+                  & match.winning_team_id.isin([100, 200])].reset_index(drop=True)
     if match.match_id.duplicated().any():
         raise ValueError("duplicate match_id across servers")
     tables["fact_match"] = match
