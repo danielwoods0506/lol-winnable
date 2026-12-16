@@ -58,7 +58,7 @@ const T={en:{blue:'Blue',red:'Red',title:'Draft lab',intro:'Pick ten champions. 
  heven:'If the game is even at…',peven:'Chance to win from there when gold, XP and objectives are level. This is where drafts matter most. On unseen games these chances held up; real drafts rarely pass 75%.',min:m=>`${m} min`,over:'80%+',
  hcomp:'What the teams are made of',pcomp:'From what these champions actually did in the collected games. Shown for information: none of it improved the predictions, so it does not change the percentages.',
  ad:'AD',ap:'AP',ap_row:(t,s,w,n)=>`${t}: teams with this AD/AP split won ${w}% of ${n} games.`,cmp:{damage:'Damage',durability:'Durability',cc:'Crowd control',healing:'Healing, shields'},avg:'vs. average team',
- n1:`Built from ${N} ranked solo games from NA and KR, patches 26.23–26.24. Lane matchups and synergies are not included: most lane pairs met only once or twice in this data.`,
+ n1:`Built from ${N} ranked solo games from NA and KR, patches 26.23–26.24. Synergies are not included. Lane matchups were tested but did not help yet: half of all lane pairs met at most twice.`,
  n2:'Power curves are estimates, rough for rarely picked champions. They measure what the whole team gains, so a duelist who wins his lane but not the game can look weak. Curves fitted on one server also predict the other.'},
 ko:{blue:'블루',red:'레드',title:'조합 분석',intro:'챔피언 10명을 고르세요. 조합만 보면 누가 유리할까요?',
  alone:'게임 시작 전, 조합만 본 승률이에요. 조합은 승패를 조금만 좌우해요. 실제 경기에서도 대부분 45–55% 사이이고, 동전 던지기보다 약간 더 맞히는 정도입니다.',
@@ -69,7 +69,7 @@ ko:{blue:'블루',red:'레드',title:'조합 분석',intro:'챔피언 10명을 �
  heven:'그때까지 팽팽하다면',peven:'골드, 경험치, 오브젝트가 똑같을 때 그 시점부터의 승률이에요. 조합이 가장 중요해지는 상황입니다. 처음 보는 경기에서도 이 확률이 잘 맞았고, 실제 조합은 75%를 넘는 경우가 드물어요.',min:m=>`${m}분`,over:'80% 이상',
  hcomp:'팀 구성',pcomp:'이 챔피언들이 수집한 경기에서 실제로 낸 수치예요. 예측을 개선하지 못해서 참고용으로만 보여주고, 위의 승률에는 넣지 않았어요.',
  ad:'AD',ap:'AP',ap_row:(t,s,w,n)=>`${t}: AD/AP 비율이 비슷한 팀의 실제 승률은 ${w}%예요 (${n}팀).`,cmp:{damage:'딜량',durability:'버티는 힘',cc:'군중 제어',healing:'회복·보호막'},avg:'평균 팀 대비',
- n1:`NA와 KR 솔로 랭크 ${N}경기로 만들었어요 (패치 26.23–26.24). 라인 상성과 시너지는 넣지 않았어요. 같은 맞대결이 대부분 한두 번밖에 없어서 아직 계산할 수 없습니다.`,
+ n1:`NA와 KR 솔로 랭크 ${N}경기로 만들었어요 (패치 26.23–26.24). 시너지는 넣지 않았어요. 라인 상성은 시험해 봤지만 아직 도움이 되지 않았어요. 맞대결 종류의 절반이 2경기 이하입니다.`,
  n2:'파워 곡선은 추정치이고, 드물게 나온 챔피언은 오차가 커요. 팀 전체가 버는 격차를 재기 때문에, 라인전은 이겨도 팀에 도움이 적은 챔피언은 약하게 나올 수 있어요. 한 서버로 만든 곡선은 다른 서버에서도 통했습니다.'}}[D.lang];
 document.documentElement.lang=D.lang;
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},NS='http://www.w3.org/2000/svg',sv=(p,t,a,x)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);if(x!=null)e.textContent=x;p.append(e);return e};

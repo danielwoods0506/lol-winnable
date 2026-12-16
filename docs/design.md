@@ -24,12 +24,27 @@ in gold, but it plays like 1k". Each item on that sheet must come from data.
 
 | Decision | Why |
 |---|---|
-| Separate values per time window | 1k gold is worth less later: its log-odds effect falls from 0.51 (10–12 min) to 0.26 (30–34 min) |
+| Separate values per time window | 1k gold is worth less later: its log-odds effect falls from 0.52 (10–12 min) to 0.27 (30–34 min) |
 | Errors clustered by match, delta method for ratios | Minutes of one match are not independent. A match-level bootstrap gives the same intervals |
 | Combinations such as "2 dragons" start at 13 min | Before that almost no team has two |
-| Ridge penalty of 30 on champions | 173 champions, median about 590 games. The gain holds from 30 to 300; 30 was picked on this data, so the server transfer test is the more independent check |
+| Ridge penalty of 30 on champions | 173 champions, median about 1,140 games. The gain holds from 30 to 300; 30 was picked on this data, so the server transfer test is the more independent check |
 | Train on one server, test on the other | A player appears in several matches of one server, which plain cross-validation can exploit |
 | Remakes and surrenders before 15:00 dropped | Someone left; not a normal game |
+
+## Fresh-game test (2026-12-16)
+
+The second collection run doubled the data. Before retraining, the model from the first 11,649
+games was scored on the 11,569 games it had never seen (same servers and patches):
+
+| Minutes | AUC | Average gap, predicted vs actual | Gain from champions (log loss x 1000) |
+|---|---|---|---|
+| 5-14 | 0.784 | 0.5 points | 6.3 +/- 3.2 |
+| 15-24 | 0.881 | 0.5 points | 10.5 +/- 2.9 |
+| 25-40 | 0.884 | 0.8 points | 5.8 +/- 3.3 |
+
+Power curves: correlation 0.103 with what happened next, against 0.100 in cross-validation.
+Draft alone: AUC 0.521, against 0.532 in cross-validation, so even that small number was a little
+optimistic. This was a one-off: the current model has been trained on all of these games.
 
 ## Surrender correction
 
@@ -40,7 +55,7 @@ weighted by 1 / P(no surrender until the end). Weights are capped at their 99th 
 simulation with known outcomes is in `tests/test_surrender.py`, and the model's predicted and
 actual surrender rates agree in every decile (`results/surrender_hazard.csv`, in-sample).
 
-Result: the correction is between -1 and +3 percentage points (0.5 on average), so the main models keep the simpler
+Result: the correction is between -1 and +3 percentage points (0.4 on average), so the main models keep the simpler
 "surrender = loss" label for now.
 
 ## Taking an objective now
@@ -63,8 +78,7 @@ group, hence the small differences from `taking.csv`.)
 - **Ledger = model.** Each line is weight x value ÷ gold weight, so the lines add up exactly to
   the lead that gives the win chance. Nothing is shown that the model doesn't use.
 - **Terms must earn their place.** `results/term_tests.csv` has the gain of each term on unseen
-  games. Baron stays from 29 min on although its gain is only borderline (interval touches zero);
-  grubs, Herald, towers and Elder are left out. The terms were chosen on the same games the gains
+  games. Baron is used from 29 min on, where its gain is clear; grubs, Herald, towers and Elder are left out. The terms were chosen on the same games the gains
   are measured on.
 - **Champion curves.** Each champion gets one smooth curve over the game (level, slope, bend),
   plus a smaller correction for its lane, fitted jointly over all anchors with scipy. Fitting each
@@ -73,7 +87,7 @@ group, hence the small differences from `taking.csv`.)
   shrinkage was chosen among five settings on the same games.
 - **Turning points** are one-minute changes of 5 points or more, with neighbours in the same
   direction merged.
-- **Sample games** were in the training data. One game in 11,649 barely moves the weights, but
+- **Sample games** were in the training data. One game in 23,218 barely moves the weights, but
   the report is not an out-of-sample demonstration; the calibration table is.
 
 ## Draft lab
@@ -81,15 +95,15 @@ group, hence the small differences from `taking.csv`.)
 - **Before the game and during it are different questions.** The result alone, from ten picks,
   is nearly a coin flip. Given an even game at 20 min, the same picks matter much more.
 - **Limits of the even-game chance.** Checked on unseen games: right size from 13 min on (slope
-  0.91-0.97, 1 is perfect), too strong at 8-12 min (0.78). So the page starts at 15 min. Real
+  0.92-1.01, 1 is perfect), too strong at 8-12 min (0.85). So the page starts at 15 min. Real
   drafts stay within about 25-75%; anything above 80% is shown as "80%+", because there are no
   games to check it on.
 - **Power curve = what happens next, not who won.** Win rate by game length is the usual
-  definition, but 11,649 games are too few for it (Renekton came out as a late-game champion).
+  definition, but about 12,000 games were too few for it (Renekton came out as a late-game champion).
   Here the outcome is the change in the lead over the next 4 minutes, compared with teams in the
-  same position. Every game gives a measurement at every minute. Correlations are small (0.10 on
+  same position. Every game gives a measurement at every minute. Correlations are small (0.11 on
   unseen games) because most of what happens in 4 minutes has nothing to do with the draft; what
-  matters is that the curve beats a flat line (0.03) and carries over between servers (0.08).
+  matters is that the curve beats a flat line (0.04) and carries over between servers (0.09).
 - **This is not the "value" in the game report.** That one asks who is favoured from now to the
   end, so a late-game champion has a high value early on. The curve asks who is strong now.
 - **Composition** is measured, not taken from class labels: `scripts/champion_profiles.py`
