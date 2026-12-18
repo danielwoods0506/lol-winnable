@@ -87,6 +87,24 @@ flowchart LR
 Data collection lives in [lol-match-pipeline](https://github.com/danielwoods0506/lol-match-pipeline);
 this repo only reads its output. Definitions and reasoning: [docs/design.md](docs/design.md).
 
+## Search a player
+
+![Five games compared: win chance over each game, at 15 minutes, and the low or high point](docs/web.png)
+
+*Five collected KR games as a sample; a real search also shows KDA and date.*
+
+```bash
+pip install -e ".[fetch]"
+winnable-web          # opens http://localhost:8765 (on Windows, double-click winnable-web.cmd)
+```
+
+Enter a Riot ID to compare that player's last 5, 10 or 20 ranked games: how the win chance moved
+in each, where it stood at 15 minutes, and how close a win came to being lost or a loss to being
+won. Select a game for the full report. Recent searches are one click away, in English or Korean.
+
+It runs only on your computer and needs `RIOT_API_KEY` in a `.env` file here or in a
+`lol-match-pipeline` folder next to this one. After replacing an expired key, just search again.
+
 ## Report on one game
 
 ```bash
@@ -96,7 +114,7 @@ winnable-report NA1_1234567890 --fetch                                # any Rank
 winnable-report KR_8494661895 --data-dir ../lol-match-pipeline/data   # a collected game
 ```
 
-This writes one self-contained `report.html`: win chance at every minute, the gold ledger behind
+The first command also compares the games side by side. It writes one self-contained `report.html`: win chance at every minute, the gold ledger behind
 it, turning points and the value of each champion. Add `--lang ko` for Korean, and
 `--server kr` or `euw` for accounts outside NA. The first two need `RIOT_API_KEY` in a `.env` file
 in this folder or in a `lol-match-pipeline` folder next to it; they reuse that project's client
