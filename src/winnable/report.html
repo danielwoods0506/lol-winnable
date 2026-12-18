@@ -25,6 +25,23 @@ header{padding-block:24px 18px}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-
 #field .num{font-size:clamp(34px,9vw,96px);font-variant-numeric:tabular-nums}
 #now{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding-top:16px}#now .num{font-size:clamp(24px,3.4vw,34px)}
 </style>
+<style>
+#find{border-bottom:1px solid var(--line);background:var(--panel);padding-block:16px}#find form,#recent{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#find input,#find select,#recent button{background:var(--bg)}#find input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;flex:1 1 240px}
+#find [type=submit]{background:var(--ink);color:var(--bg);font-weight:600}#find [type=submit]:disabled{opacity:.6;cursor:progress}
+#recent{margin-top:10px;font-size:14px}#recent button{min-height:36px;padding:3px 12px}#recent:empty,#say:empty{display:none}#say{margin-top:12px;font-weight:500;overflow-wrap:anywhere}
+#home{margin:20px 0 16px}#compare{margin-top:28px}#rows{margin-top:12px}
+.game{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5em 9.5em;gap:4px 18px;align-items:center}
+button.game{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 10px;line-height:1.35}
+button.game:hover{background:var(--panel)}button.game[aria-pressed=true]{background:var(--panel);box-shadow:inset 4px 0 var(--ink)}
+.game small{display:block;font-size:14px;color:var(--dim)}.game b{font-weight:600}.game .v{font-variant-numeric:tabular-nums}
+.game svg{display:block;width:100%;height:52px}.axis{font-size:13px;color:var(--dim);padding:0 10px 4px}.axis div{position:relative;height:18px}.axis i{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:720px){.game{grid-template-columns:minmax(0,1fr) 3.8em 6.4em;column-gap:10px}.game>:nth-child(2){grid-area:2/1/3/4}.axis>:nth-child(n+3),.axis>:first-child{display:none}.axis>:nth-child(2){grid-area:1/1/2/4!important}}
+</style>
+<div id="find" hidden><div class="wrap"><h1 id="home" hidden></h1><form action="/"><input name="riot_id" required autocomplete="off" spellcheck="false"><select name="server"></select><select name="count"></select><button type="submit"></button><select id="lang"><option value="en">English</option><option value="ko">한국어</option></select></form>
+<div id="recent"></div><p id="say" role="status"></p></div></div>
+<section class="wrap" id="compare" hidden><h2 id="hcompare"></h2><p class="dim" id="pcompare"></p><div id="rows"></div></section>
+<main id="report">
 <header class="wrap"><h1 id="title"></h1><div class="dim" id="meta"></div>
 <div class="bar"><select id="game"></select><div class="seg" id="side"><button id="s100" data-s="1"></button><button id="s200" data-s="-1"></button></div></div></header>
 <div id="field" role="img"><div id="fb"><b id="nb"></b><span class="num" id="pb"></span></div><div id="fr"><b id="nr"></b><span class="num" id="pr"></span></div></div>
@@ -48,6 +65,7 @@ footer{margin-top:48px;background:var(--panel);padding:24px 0 36px;font-size:14p
 </style>
 <section class="wrap two"><div><h2 id="hledger"></h2><p class="dim" id="pledger"></p><div id="ledger"></div></div>
 <div><h2 id="hdraft"></h2><p class="dim" id="pdraft"></p><div id="draft"></div></div></section>
+</main>
 <footer><div class="wrap dim"><p id="n1"></p><p id="n2"></p><p>lol-winnable isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div></footer>
 <script type="application/json" id="data">__DATA__</script>
 <script>{
@@ -63,6 +81,10 @@ const T={en:{blue:'Blue',red:'Red',won:(t,l)=>`${t} won in ${l}`,ff:'by surrende
  n2:'Values are associations, not proof of cause. A single champion\'s value is uncertain by roughly half a thousand gold or more. After 35 minutes the model reuses its 35-minute weights. Void grubs, Herald, towers and Elder are not ledger lines, because adding them to the gold lead did not improve predictions.',
  ev:{kill:n=>`${n} kill${n>1?'s':''}`,tower:n=>`${n} tower${n>1?'s':''}`,inhibitor:n=>n>1?`${n} inhibitors`:'inhibitor',grub:n=>`${n} grub${n>1?'s':''}`,herald:()=>'Herald',baron:()=>'Baron',dragon:()=>'dragon',soul:()=>'dragon soul',elder:()=>'Elder'},
  mark:{dragon:'Drag',soul:'Soul',elder:'Elder',baron:'Baron',herald:'Herald',grub:'Grubs',inhibitor:'Inhib'},
+ home:'How winnable were your last games?',find:'Riot ID, e.g. Name#NA1',server:'Server',count:n=>`Last ${n} games`,counts:'Number of games',go:'Search',busy:'Loading…',language:'Language',recent:'Recent:',
+ say:{format:'Enter the name and the tag, like Name#NA1.',unknown:'No player has this Riot ID. Check the name and the tag.',empty:'No recent ranked solo game here. Is it the right server?',key:e=>`The Riot API key is missing or has expired (development keys last 24 hours). Put a new one in ${e||'a .env file, as RIOT_API_KEY='}, save it and search again. No restart needed.`,network:'Could not reach Riot. Try again in a moment.',other:'Something went wrong. The window where winnable-web runs shows the details.'},
+ skipped:n=>`${n} left out: a remake or too short.`,hcompare:(n,w)=>`${n} games: ${w} won, ${n-w} lost`,pcompare:'Win chance over each game, from the player\'s side. Above the middle line is better than 50%. Select a game to see it in full below.',
+ at15:'at 15 min',low:p=>`Lowest ${p}%`,high:p=>`Highest ${p}%`,inmin:m=>`at ${m} min`,
  tier:{iron_emerald:'Iron–Emerald',diamond_master:'Diamond–Master',gm_challenger:'Grandmaster–Challenger',unknown:''}},
 ko:{blue:'블루',red:'레드',won:(t,l)=>`${l}, ${t} 승리`,ff:'서렌',win:'승리',loss:'패배',as:t=>`${t} 기준`,min:m=>`${m}분`,
  ahead:(t,k)=>`실제로는 ${t}가 ${k} 앞선 게임`,even:'실제로는 팽팽한 게임',board:(t,k)=>t?`점수판 골드: ${t}가 ${k} 앞섬`:'점수판 골드: 동점',
@@ -75,6 +97,10 @@ ko:{blue:'블루',red:'레드',won:(t,l)=>`${l}, ${t} 승리`,ff:'서렌',win:'�
  n2:'관찰 데이터라 인과관계의 증거는 아니에요. 챔피언 한 명의 값은 오차가 대략 0.5k 이상입니다. 35분 이후에는 35분의 기준을 그대로 써요. 유충, 전령, 타워, 장로는 골드 차이에 더해도 예측이 나아지지 않아서 환산표에 넣지 않았어요.',
  ev:{kill:n=>`${n}킬`,tower:n=>`타워 ${n}개`,inhibitor:n=>`억제기 ${n}개`,grub:n=>`유충 ${n}마리`,herald:()=>'전령',baron:()=>'바론',dragon:()=>'용',soul:()=>'용의 영혼',elder:()=>'장로'},
  mark:{dragon:'용',soul:'영혼',elder:'장로',baron:'바론',herald:'전령',grub:'유충',inhibitor:'억제기'},
+ home:'내 최근 경기, 얼마나 할 만했을까?',find:'Riot ID (예: 이름#KR1)',server:'서버',count:n=>`최근 ${n}경기`,counts:'경기 수',go:'검색',busy:'불러오는 중…',language:'언어',recent:'최근 검색:',
+ say:{format:'이름과 태그를 함께 입력해 주세요. 예: 이름#KR1',unknown:'이 Riot ID를 찾을 수 없어요. 이름과 태그를 확인해 주세요.',empty:'최근 솔로 랭크 경기가 없어요. 서버가 맞는지 확인해 주세요.',key:e=>`Riot API 키가 없거나 만료됐어요 (개발용 키는 24시간마다 만료). ${e?e+' 파일에':'.env 파일을 만들어 RIOT_API_KEY='} 새 키를 넣고 저장한 뒤 다시 검색하세요. 프로그램을 다시 켤 필요는 없어요.`,network:'Riot 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',other:'문제가 생겼어요. 자세한 내용은 winnable-web을 실행한 창에 나와요.'},
+ skipped:n=>`${n}경기는 다시하기이거나 너무 짧아서 뺐어요.`,hcompare:(n,w)=>`최근 ${n}경기: ${w}승 ${n-w}패`,pcompare:'경기마다 내 승률이 어떻게 변했는지 보여줘요. 가운데 선보다 위면 50%보다 유리한 상태예요. 경기를 누르면 아래에 자세히 나와요.',
+ at15:'15분 승률',low:p=>`최저 ${p}%`,high:p=>`최고 ${p}%`,inmin:m=>`${m}분`,
  tier:{iron_emerald:'아이언–에메랄드',diamond_master:'다이아–마스터',gm_challenger:'그마–챌린저',unknown:''}}}[D.lang];
 document.documentElement.lang=D.lang;
 let g=D.games[0],side=1,i=0,x=()=>0,x0=0,xw=1;
@@ -125,7 +151,7 @@ function turns(){const t=$('turns');if(!g.turning_points.length)return t.replace
   for(const s of [100,200])if(c[s])u.append(el('div',`${s===100?T.blue:T.red}: ${['soul','elder','baron','dragon','inhibitor','tower','herald','grub','kill'].filter(n=>c[s][n]).map(n=>T.ev[n](c[s][n])).join(', ')}`,'dim'));
   u.onclick=()=>{set(b);$('field').scrollIntoView({block:'start'})};return u}))}
 function show(){const W=g.winner===100?1:-1;$('title').textContent=T.won(team(W),time(g.seconds));$('meta').textContent=[g.you&&`${g.you.champion} · ${g.you.team===g.winner?T.win:T.loss}`,g.surrender&&T.ff,g.server.toUpperCase(),T.tier[g.tier_group],g.id].filter(Boolean).join(' · ');
- for(const b of $('side').children)b.setAttribute('aria-pressed',+b.dataset.s===side);$('minute').max=g.minutes.length-1;
+ for(const b of $('side').children)b.setAttribute('aria-pressed',+b.dataset.s===side);[...$('rows').querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',D.games[j]===g));$('minute').max=g.minutes.length-1;
  $('pchart').textContent=T.pchart(team(side));$('pledger').textContent=T.pledger(team(side));turns();draw();set(i)}
 for(const n of ['hchart','hturn','hdraft','n1','n2'])$(n).textContent=T[n];
 $('nb').textContent=T.blue;$('nr').textContent=T.red;$('s100').textContent=T.as(T.blue);$('s200').textContent=T.as(T.red);$('minute').setAttribute('aria-label',T.hchart);$('game').setAttribute('aria-label',T.hchart);
@@ -135,5 +161,37 @@ const pick=j=>{g=D.games[j];side=g.winner===100?1:-1;// open where the scoreboar
 $('game').onchange=e=>pick(+e.target.value);$('side').onclick=e=>{const s=e.target.dataset.s;if(s){side=+s;show()}};$('minute').oninput=e=>set(+e.target.value);
 let down=false;const at=e=>set(Math.round((e.clientX-$('chart').getBoundingClientRect().left-x0)/xw*(g.minutes.length-1)));
 $('chart').onpointerdown=e=>{down=true;at(e)};$('chart').onpointermove=e=>{if(down||e.pointerType==='mouse')at(e)};addEventListener('pointerup',()=>down=false);addEventListener('pointercancel',()=>down=false);
-pick(0);new ResizeObserver(draw).observe($('chart'));
+// the player's own chance at each minute
+const mine=q=>q.blue_win.map(p=>q.you.team===100?p:1-p);
+function spark(q,end){const s=document.createElementNS(NS,'svg'),M=q.minutes,P=mine(q),y=p=>50-p*48+1,X=v=>(v-M[0])/(end-M[0])*100;
+ s.setAttribute('viewBox','0 0 100 52');s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');
+ const put=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const n in a)e.setAttribute(n,a[n]);e.setAttribute('vector-effect','non-scaling-stroke');s.append(e)},pts=[];
+ P.forEach((p,j)=>{const a=P[j-1];if(j&&(a-.5)*(p-.5)<0)pts.push([X(M[j-1]+(M[j]-M[j-1])*(.5-a)/(p-a)),.5]);pts.push([X(M[j]),p])});
+ const str=a=>a.map(([u,p])=>`${u.toFixed(2)},${y(p).toFixed(2)}`).join(' '),ends=[[pts.at(-1)[0],.5],[0,.5]];
+ // no team colours: the player is blue in one game and red in the next
+ for(const [f,o] of [[Math.max,.38],[Math.min,.16]])put('polygon',{points:str([...pts.map(([u,p])=>[u,f(p,.5)]),...ends]),fill:'var(--ink)',opacity:o});
+ put('line',{x1:0,x2:100,y1:y(.5),y2:y(.5),stroke:'var(--dim)'});put('polyline',{points:str(pts),fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linejoin':'round'});return s}
+function compare(){const G=D.games;if(!G.length||!G.every(q=>q.you)||(G.length<2&&!D.search))return;
+ const won=q=>q.you.team===q.winner,end=Math.max(...G.map(q=>q.minutes.at(-1))),from=G[0].minutes[0];
+ $('compare').hidden=false;$('game').hidden=true;$('hcompare').textContent=T.hcompare(G.length,G.filter(won).length);$('pcompare').textContent=T.pcompare;
+ const two=(a,b,c)=>{const d=el('span',null,c);d.append(el('b',a),el('small',b));return d},axis=el('div',null,'game axis'),marks=el('div');
+ for(let v=Math.ceil(from/5)*5;v<=end;v+=5)if(v%10===0||end<25){const t=el('i',T.min(v));t.style.left=(v-from)/(end-from)*100+'%';marks.append(t)}
+ axis.append(el('span'),marks,el('span'),el('span'));
+ $('rows').replaceChildren(axis,...G.map((q,j)=>{const P=mine(q),u=el('button',null,'game'),w=won(q),at=q.minutes.indexOf(15),best=P.indexOf((w?Math.min:Math.max)(...P));
+  const kda=q.you.kda?.every(n=>n!=null)?q.you.kda.join('/'):'',day=q.you.start?new Date(q.you.start).toLocaleString(D.lang,{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  u.type='button';u.append(two(`${w?T.win:T.loss} · ${q.you.champion}`,[kda,time(q.seconds),day].filter(Boolean).join(' · ')),spark(q,end),two(at<0?'–':pct(P[at])+'%',T.at15,'v'),two((w?T.low:T.high)(pct(P[best])),T.inmin(q.minutes[best]),'v'));
+  u.onclick=()=>{pick(j);$('report').scrollIntoView({block:'start'})};return u}))}
+function find(S){if(!S)return;const f=$('find').querySelector('form'),name=f.riot_id;$('find').hidden=false;$('home').hidden=!!S.riot_id;$('home').textContent=T.home;document.title=S.riot_id||document.title;
+ const fill=(s,list,text,label)=>{s.append(...list.map(v=>{const o=el('option',text(v));o.value=v;return o}));s.setAttribute('aria-label',label)};
+ fill(f.server,S.servers,v=>v.toUpperCase(),T.server);fill(f.count,S.counts,T.count,T.counts);
+ let seen=[];try{seen=JSON.parse(localStorage.getItem('players'))||[]}catch{}
+ if(D.games.length){seen=[{id:S.riot_id,server:S.server},...seen.filter(p=>p.id.toLowerCase()!==S.riot_id.toLowerCase()||p.server!==S.server)].slice(0,6);try{localStorage.setItem('players',JSON.stringify(seen))}catch{}}
+ name.value=S.riot_id;name.placeholder=T.find;name.setAttribute('aria-label',T.find);f.server.value=S.riot_id?S.server:seen[0]?.server||S.server;f.count.value=S.count;
+ const go=f.querySelector('[type=submit]');go.textContent=T.go;f.onsubmit=()=>{go.disabled=true;go.textContent=T.busy};
+ addEventListener('pageshow',()=>{go.disabled=false;go.textContent=T.go});
+ if(seen.length)$('recent').append(el('span',T.recent,'dim'),...seen.map(p=>{const b=el('button',`${p.id} (${p.server.toUpperCase()})`);b.type='button';b.onclick=()=>{name.value=p.id;f.server.value=p.server;f.requestSubmit()};return b}));
+ $('lang').value=D.lang;$('lang').setAttribute('aria-label',T.language);$('lang').onchange=e=>{const q=new URLSearchParams(location.search);q.set('lang',e.target.value);location.search=q};
+ const why=T.say[S.problem];$('say').textContent=why?(typeof why==='function'?why(S.env):why):S.skipped?T.skipped(S.skipped):'';if(!S.riot_id)name.focus()}
+find(D.search);compare();
+if(D.games.length){pick(0);new ResizeObserver(draw).observe($('chart'))}else $('report').hidden=true;
 }</script></body></html>

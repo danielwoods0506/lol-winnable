@@ -46,6 +46,12 @@ def test_riot_id_is_split_at_the_last_hash_and_escaped():
     assert client.paths[0].endswith("/by-riot-id/%EC%9D%B4%EB%A6%84%20a%2Fb/NA1")
 
 
+def test_invisible_marks_from_the_league_client_are_dropped():
+    client = FakeClient()
+    recent_games(client, "\u2066Name\u2069 #NA1\u2069", 1)
+    assert client.paths[0].endswith("/by-riot-id/Name/NA1")
+
+
 @pytest.mark.parametrize("bad", ["Name", "#NA1", "Name#"])
 def test_riot_id_without_both_parts_is_refused(bad):
     with pytest.raises(ValueError, match="Name#TAG"):
@@ -71,7 +77,7 @@ def test_recent_games_are_reported_from_the_players_side():
     client = FakeClient(queue={"NA1_2": 450})  # one ARAM among them
     games, skipped = fetch_games([], "Name#NA1", count=3, client_for=lambda server: client)
     assert [g[0] for g in games] == ["NA1_3", "NA1_1"]
-    assert all(g[2] == {"team": 200, "champion": "Zed"} for g in games)
+    assert all((g[2]["team"], g[2]["champion"]) == (200, "Zed") for g in games)
     assert skipped == ["NA1_2: not Ranked Solo/Duo, the only queue the model knows"]
 
 
@@ -82,7 +88,7 @@ def test_command_writes_the_page(tmp_path, monkeypatch, capsys):
     out = tmp_path / "r.html"
     main(["--riot-id", "Name#NA1", "--lang", "ko", "--out", str(out)])
     assert "(3 games)" in capsys.readouterr().out
-    assert '"you":{"team":200,"champion":"Zed"}' in out.read_text(encoding="utf-8")
+    assert '"you":{"team":200,"champion":"Zed",' in out.read_text(encoding="utf-8")
 
 
 def test_an_expired_key_ends_with_a_message_not_a_traceback(monkeypatch):

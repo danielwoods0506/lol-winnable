@@ -7,6 +7,7 @@ folder the command is run from.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import quote
@@ -49,7 +50,9 @@ def server_of(match_id: str) -> str:
 
 def recent_games(client, riot_id: str, count: int) -> tuple[str, list[str]]:
     """(puuid, newest Ranked Solo/Duo match ids) for a Riot ID such as "Name#NA1"."""
-    name, _, tag = riot_id.strip().rpartition("#")
+    # names copied from the League client can carry invisible text-direction marks
+    cleaned = re.sub("[\u200b-\u200f\u202a-\u202e\u2066-\u2069]", "", riot_id)
+    name, tag = (part.strip() for part in cleaned.rpartition("#")[::2])
     if not name or not tag:
         raise ValueError(f'a Riot ID looks like "Name#TAG", not "{riot_id}"')
     path = f"/riot/account/v1/accounts/by-riot-id/{quote(name, safe='')}/{quote(tag, safe='')}"
@@ -72,11 +75,13 @@ def tables_from_raw(match: dict, timeline: dict, server: str) -> dict[str, pd.Da
 
 def fetch_game(client, match_id: str, server: str,
                puuid: str | None = None) -> tuple[dict[str, pd.DataFrame], dict | None]:
-    """(tables, the player's own team and champion). Raises ValueError if it can't be reported."""
+    """(tables, the player's own side of it). Raises ValueError if it can't be reported."""
     match = client.match(match_id)
     if match["info"].get("queueId") != RANKED_SOLO:
         raise ValueError("not Ranked Solo/Duo, the only queue the model knows")
-    you = next(({"team": p["teamId"], "champion": p["championName"]}
+    you = next(({"team": p["teamId"], "champion": p["championName"],
+                 "kda": [p.get(k) for k in ("kills", "deaths", "assists")],
+                 "start": match["info"].get("gameStartTimestamp")}
                 for p in match["info"]["participants"] if puuid and p.get("puuid") == puuid), None)
     tables = tables_from_raw(match, client.timeline(match_id), server)
     if tables["fact_match"].is_remake.iloc[0]:

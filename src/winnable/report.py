@@ -106,8 +106,10 @@ def game_data(match_id: str, tables: dict[str, pd.DataFrame], model: WinModel,
             "turning_points": turning_points(ledger)}
 
 
-def render(games: list[dict], lang: str = "en") -> str:
-    data = json.dumps({"lang": lang, "games": games}, separators=(",", ":"), allow_nan=False)
+def render(games: list[dict], lang: str = "en", search: dict | None = None) -> str:
+    """The page. `search` adds the search bar of winnable-web."""
+    data = json.dumps({"lang": lang, "games": games, "search": search},
+                      separators=(",", ":"), allow_nan=False)
     # "<" can't end the script element early if it never appears in the data
     return TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data.replace("<", "\\u003c"))
 

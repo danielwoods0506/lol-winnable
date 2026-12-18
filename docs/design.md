@@ -90,6 +90,17 @@ group, hence the small differences from `taking.csv`.)
 - **Sample games** were in the training data. One game in 23,218 barely moves the weights, but
   the report is not an out-of-sample demonstration; the calibration table is.
 
+## Player search
+
+- `winnable-web` is the game report plus a search bar and a comparison of the games found. Same page,
+  same model; the server is Python's own `http.server`.
+- **Local only.** A public site would need a product registered with Riot; a development key expires every 24 hours. The
+  server listens on 127.0.0.1 and refuses requests made under any other host name. The key stays on
+  the server side and is read again for each search.
+- Finished games never change, so each is downloaded once while the server runs.
+- The small charts use no team colours: the player is blue in one game and red in the next, so
+  position (above or below 50%) carries the meaning.
+
 ## Draft lab
 
 - **Before the game and during it are different questions.** The result alone, from ten picks,
